@@ -27,6 +27,9 @@ public class RoomEntity {
     @OneToMany(mappedBy = "room")
     private List<RoomRecordEntity> roomRecordings;
 
+    @OneToOne(mappedBy = "room")
+    private PumpEntity pump;
+
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;

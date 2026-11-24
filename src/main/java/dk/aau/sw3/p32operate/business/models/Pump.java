@@ -1,21 +1,24 @@
 package dk.aau.sw3.p32operate.business.models;
 
-public class Pump implements Actuator {
-    private Status status;
+import dk.aau.sw3.p32operate.business.models.interfaces.IActuator;
+import dk.aau.sw3.p32operate.common.enums.ActuatorState;
+
+public class Pump implements IActuator {
+    private ActuatorState state;
 
     public Pump() {
-        this.status = Status.IDLE;
+        this.state = ActuatorState.IDLE;
     }
 
     @Override
     public void start() {
-        status = Status.ACTIVE;
+        state = ActuatorState.ACTIVE;
     }
 
     @Override
     public void stop() {
-        status = Status.IDLE;
+        state = ActuatorState.IDLE;
     }
 
-    public Status getStatus() {return status;}
+    public ActuatorState getStatus() {return state;}
 }

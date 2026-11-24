@@ -1,35 +1,37 @@
 package dk.aau.sw3.p32operate.business.models;
 
+import dk.aau.sw3.p32operate.business.models.interfaces.IActuator;
+import dk.aau.sw3.p32operate.common.enums.ActuatorState;
 import lombok.Getter;
 import lombok.Setter;
+@Getter
+@Setter
+public class Battery implements IActuator {
 
-public class Battery implements Actuator {
-    @Getter
-    private Status status;
-    @Setter @Getter
-    private int batteryLevel;
+    private ActuatorState state;
+    private double batteryLevel;
 
     public Battery() {
-        this.status = Status.IDLE;
+        this.state = ActuatorState.IDLE;
         this.batteryLevel = 0;
     }
 
     @Override
     public void start() {
-        status = Status.ACTIVE;
+        state = ActuatorState.ACTIVE;
     }
 
     @Override
     public void stop() {
-        status = Status.IDLE;
+        state = ActuatorState.IDLE;
     }
 
     public void startCharge() {
-        status = Status.BATTERYCHARGING;
+        state = ActuatorState.BATTERY_CHARGING;
     }
 
     public void stopCharge() {
-        status = Status.IDLE;
+        state = ActuatorState.IDLE;
     }
 
     static void main() {
