@@ -21,7 +21,7 @@ import java.util.List;
 
 @SpringBootTest
 @ExtendWith(SpringExtension.class)
-public class RoomMapperTest {
+public class RoomMapperTests {
     @Autowired
     IRoomMapper roomMapper;
 

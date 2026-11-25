@@ -1,46 +1,59 @@
 package dk.aau.sw3.p32operate.business.models;
 
-import dk.aau.sw3.p32operate.business.models.interfaces.IActuator;
+import dk.aau.sw3.p32operate.business.models.interfaces.Actuator;
 import dk.aau.sw3.p32operate.common.enums.ActuatorState;
 import lombok.Getter;
 import lombok.Setter;
 @Getter
 @Setter
-public class Battery implements IActuator {
+/*
+CHANGE STATE IN SQL WHEN STATE IS CHANGES (ON THE ACTUATOR AND CREATE A NEW RECORD
+ */
+public class Battery extends Actuator {
 
-    private ActuatorState state;
-    private double batteryLevel;
+    private double level;
+    private double capacity;
 
     public Battery() {
-        this.state = ActuatorState.IDLE;
-        this.batteryLevel = 0;
+        super(ActuatorState.IDLE);
+        this.level = 0;
+        this.capacity = 100;
+    }
+
+    public Battery(ActuatorState state, double level, double capacity) {
+        super(state);
+        this.level = level;
+        this.capacity = capacity;
     }
 
     @Override
-    public void start() {
-        state = ActuatorState.ACTIVE;
+    public void start(){
+        setState(ActuatorState.ACTIVE);
+        System.out.println("STARTED USING BATTERY");
     }
 
-    @Override
-    public void stop() {
-        state = ActuatorState.IDLE;
+    public void stop(){
+        setState(ActuatorState.IDLE);
+        System.out.println("STOPPED USING BATTERY");
     }
 
     public void startCharge() {
-        state = ActuatorState.BATTERY_CHARGING;
+        setState(ActuatorState.BATTERY_CHARGING);
+        System.out.println("CHARGING BATTERY");
     }
 
     public void stopCharge() {
-        state = ActuatorState.IDLE;
+        setState(ActuatorState.BATTERY_CHARGING);
+        System.out.println("STOPPED CHARGING BATTERY");
     }
 
     static void main() {
         Battery battery = new Battery();
 
-        battery.getBatteryLevel();
-        System.out.println(battery.batteryLevel);
-        battery.setBatteryLevel(37);
-        System.out.println(battery.batteryLevel);
+        battery.getLevel();
+        System.out.println(battery.level);
+        battery.setLevel(37);
+        System.out.println(battery.level);
 
 
     }

@@ -21,7 +21,7 @@ import java.util.Optional;
         "spring.jpa.hibernate.ddl-auto=create-drop",
         "spring.flyway.enabled=false"
 })
-public class IActuatorRepositoryTest {
+public class IActuatorRepositoryTests {
     @Autowired
     IActuatorRepository actuatorRepository;
     @Autowired

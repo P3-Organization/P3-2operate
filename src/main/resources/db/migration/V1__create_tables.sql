@@ -35,14 +35,14 @@ CREATE TABLE room_recordings (
 );
 
 CREATE TABLE actuators (
-    id SERIAL PRIMARY KEY,
-    type VARCHAR(20),
-    state VARCHAR(20)
+    id SERIAL PRIMARY KEY NOT NULL,
+    type VARCHAR(20) NOT NULL,
+    state VARCHAR(20) NOT NULL
 );
 
 CREATE TABLE pumps (
-    id INT PRIMARY KEY,
-    room_id INT,
+    id INT PRIMARY KEY NOT NULL,
+    room_id INT NOT NULL,
     CONSTRAINT fk_pump_to_actuator_id
                   FOREIGN KEY (id)
                   REFERENCES actuators(id)
@@ -55,9 +55,9 @@ CREATE TABLE pumps (
 );
 
 CREATE TABLE batteries (
-    id INT PRIMARY KEY,
-    capacity DOUBLE PRECISION,
-    level DOUBLE PRECISION,
+    id INT PRIMARY KEY NOT NULL,
+    capacity DOUBLE PRECISION NOT NULL,
+    level DOUBLE PRECISION NOT NULL,
     CONSTRAINT fk_battery_to_actuator_id
         FOREIGN KEY (id)
         REFERENCES actuators(id)
@@ -65,10 +65,11 @@ CREATE TABLE batteries (
 );
 
 CREATE TABLE state_records (
-    id SERIAL PRIMARY KEY,
-    actuator_id INT,
-    previous_state VARCHAR(20),
-    new_state VARCHAR(20),
+    id SERIAL PRIMARY KEY NOT NULL,
+    actuator_id INT NOT NULL,
+    previous_state VARCHAR(20) NOT NULL,
+    new_state VARCHAR(20) NOT NULL,
+    time TIMESTAMP NOT NULL;
     CONSTRAINT fk_state_record
         FOREIGN KEY (actuator_id)
         REFERENCES actuators(id)

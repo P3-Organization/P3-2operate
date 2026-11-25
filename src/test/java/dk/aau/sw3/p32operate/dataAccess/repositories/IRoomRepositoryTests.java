@@ -21,7 +21,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
         "spring.jpa.hibernate.ddl-auto=create-drop",
         "spring.flyway.enabled=false"
 })
-public class IRoomRepositoryTest {
+
+
+public class IRoomRepositoryTests {
     @Autowired
     private IRoomRepository roomRepository;
 

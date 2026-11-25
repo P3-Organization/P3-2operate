@@ -21,7 +21,12 @@ import static org.assertj.core.api.Assertions.assertThat;
         "spring.jpa.hibernate.ddl-auto=create-drop",
         "spring.flyway.enabled=false"
 })
-public class IRoomRecordRepositoryTest {
+
+/*
+TEST THAT WHEN A PUMP IS TURNED ON NEW TEMPERATURES ARRIVE
+ */
+
+public class IRoomRecordRepositoryTests {
     @Autowired
     private IRoomRepository roomRepository;
 

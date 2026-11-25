@@ -7,6 +7,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.List;
+
 @Entity
 @NoArgsConstructor
 @Getter
@@ -26,4 +28,8 @@ public class ActuatorEntity {
     @Column(name = "state")
     @Enumerated(EnumType.STRING)
     private ActuatorState state;
+
+    @OneToMany(mappedBy = "actuator")
+    @OrderBy("time DESC")
+    private List<StateRecordEntity> stateRecords;
 }

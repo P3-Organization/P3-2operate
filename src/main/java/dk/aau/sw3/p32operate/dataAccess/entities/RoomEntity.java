@@ -25,6 +25,7 @@ public class RoomEntity {
     private String roomName;
 
     @OneToMany(mappedBy = "room")
+    @OrderBy("time DESC")
     private List<RoomRecordEntity> roomRecordings;
 
     @OneToOne(mappedBy = "room")
