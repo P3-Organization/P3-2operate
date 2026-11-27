@@ -69,11 +69,11 @@ CREATE TABLE state_records (
     actuator_id INT NOT NULL,
     previous_state VARCHAR(20) NOT NULL,
     new_state VARCHAR(20) NOT NULL,
-    time TIMESTAMP NOT NULL;
+    time TIMESTAMP NOT NULL,
     CONSTRAINT fk_state_record
         FOREIGN KEY (actuator_id)
         REFERENCES actuators(id)
         ON DELETE RESTRICT
-)
+);
 
 

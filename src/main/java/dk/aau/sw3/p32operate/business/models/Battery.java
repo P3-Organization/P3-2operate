@@ -1,9 +1,14 @@
 package dk.aau.sw3.p32operate.business.models;
 
-import dk.aau.sw3.p32operate.business.models.interfaces.Actuator;
+import dk.aau.sw3.p32operate.business.models.Abstract.Actuator;
 import dk.aau.sw3.p32operate.common.enums.ActuatorState;
+
 import lombok.Getter;
 import lombok.Setter;
+
+import java.util.ArrayList;
+import java.util.List;
+
 @Getter
 @Setter
 /*
@@ -15,13 +20,13 @@ public class Battery extends Actuator {
     private double capacity;
 
     public Battery() {
-        super(ActuatorState.IDLE);
+        super(0, ActuatorState.IDLE, new ArrayList<>());
         this.level = 0;
         this.capacity = 100;
     }
 
-    public Battery(ActuatorState state, double level, double capacity) {
-        super(state);
+    public Battery(int id, ActuatorState state, double level, double capacity, List<StateRecord> stateRecords) {
+        super(id, state, stateRecords);
         this.level = level;
         this.capacity = capacity;
     }

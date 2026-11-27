@@ -1,10 +1,15 @@
 package dk.aau.sw3.p32operate.business.models;
 
-import dk.aau.sw3.p32operate.business.models.interfaces.Actuator;
+import dk.aau.sw3.p32operate.business.models.Abstract.Actuator;
 import dk.aau.sw3.p32operate.common.enums.ActuatorState;
-import lombok.AllArgsConstructor;
+import dk.aau.sw3.p32operate.dataAccess.entities.RoomEntity;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.lang.classfile.instruction.ReturnInstruction;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 
 @Getter
 @Setter
@@ -14,13 +19,15 @@ CHANGE STATE IN SQL WHEN STATE IS CHANGES (ON THE ACTUATOR AND CREATE A NEW RECO
  */
 public class Pump extends Actuator {
     private ActuatorState state;
+    private Room room;
 
     public Pump() {
-        super(ActuatorState.IDLE);
+        super(0, ActuatorState.IDLE, new ArrayList<>());
     }
 
-    public Pump(ActuatorState actuatorState) {
-        super(actuatorState);
+    public Pump(int id, ActuatorState actuatorState, List<StateRecord> stateRecords, Room room) {
+        super(id, actuatorState, stateRecords);
+        this.room = room;
     }
 
     @Override
@@ -34,5 +41,10 @@ public class Pump extends Actuator {
         System.out.println("STOPPED USING PUMP");
     }
 
-    public ActuatorState getStatus() {return state;}
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Pump that = (Pump) o;
+        return Objects.equals(getId(), that.getId());
+    }
 }

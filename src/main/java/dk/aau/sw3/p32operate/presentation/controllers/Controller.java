@@ -42,7 +42,7 @@ public class Controller {
         battery.start();
 
         Optional<RoomEntity> roomEntity = roomRepository.findByRoomId(1);
-        Room room = roomMapper.mapToRoom(roomEntity.get());
+        Room room = roomMapper.mapFromEntityToRoom(roomEntity.get());
         System.out.println(room.getRoomName());
         System.out.println(room.getRecords().getFirst().getTime());
         System.out.println(room.getRecords().getFirst().getHoaHumidity());
