@@ -6,7 +6,9 @@ import dk.aau.sw3.p32operate.security.SecurityUser;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.stereotype.Service;
 
+@Service
 public class UsersDetailsService implements UserDetailsService {
     private final IUsersRepository repository;
 

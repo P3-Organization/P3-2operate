@@ -14,17 +14,20 @@
 <div class="box">
     <h1>Registrer</h1>
     <form action="/register" method="post">
-        <input type="text" name="fuldenavn" placeholder="Indtast fulde navn">
-        <input type="password" name="adgangskode" placeholder="Vælg adgangskode">
+        <input type="text" name="username" placeholder="Brugernavn">
+        <input type="password" name="adgangskode" placeholder="Adgangskode">
         <input type="password" name="bekræftAdgangskode" placeholder="Bekræft adgangskode">
 
-        <input class="gap" type="tel" name="telefon" placeholder="Telefon nummer">
+        <input class="gap" type="tel" name="phoneNumber" placeholder="Telefon nummer">
         <input type="email" name="email" placeholder="Email">
 
         <input class="gap" type="text" name="adminKode" placeholder="Indtast admin kode">
 
-        <button type="submit">Enter</button>
+        <button type="submit">Registrer</button>
     </form>
+    <a th:href="@{/login}">
+        <button type="button" class="login-button">Login</button>
+    </a>
 </div>
 </body>
 </html>
