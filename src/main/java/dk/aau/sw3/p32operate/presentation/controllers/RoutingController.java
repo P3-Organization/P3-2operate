@@ -5,7 +5,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 @Controller
 public class RoutingController {
-
+    //handles navigation to the different pages of the system
+    //display home page etc. (displays for all pages)
     @GetMapping("/")
     public String index() { return "index"; }
 

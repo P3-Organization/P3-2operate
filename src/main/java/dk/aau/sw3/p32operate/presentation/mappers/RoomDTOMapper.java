@@ -13,12 +13,15 @@ import java.util.List;
 
 @Component
 public class RoomDTOMapper implements IRoomDTOMapper {
+    //mapper used to cnvert room records into DTO's
     IRoomRecordDTOMapper recordDTOMapper;
 
+    //injects the roomrecordmapper through the constructor
     public RoomDTOMapper(IRoomRecordDTOMapper mapper){
         this.recordDTOMapper = mapper;
     }
 
+    //converts a room model into a DTO along with its records
     @Override
     public RoomDTO mapToRoomDTO(Room room){
         List<RoomRecordDTO> records = new ArrayList<>();

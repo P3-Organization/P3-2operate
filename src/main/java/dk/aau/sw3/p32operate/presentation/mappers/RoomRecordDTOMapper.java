@@ -9,6 +9,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class RoomRecordDTOMapper implements IRoomRecordDTOMapper {
 
+    //converts a roomrecord business model into a DTO
+    //includes the DTO so the record is connected to its room
     @Override
     public RoomRecordDTO mapToRoomRecordDTO(RoomRecord roomRecord, RoomDTO roomDTO){
         return new RoomRecordDTO(

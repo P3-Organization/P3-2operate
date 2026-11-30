@@ -19,11 +19,14 @@ public class Controller {
         this.DTOMapper = mapper;
         this.roomRepository = repository;
     }
-
+    //handles GET request to the /2operate endpoint
     @GetMapping("/2operate")
     public void message() {
+        //retrieves consumption data, maps it to DTO objects and prints the result
         System.out.println(DTOMapper.mapToDTOList(consumptionService.getAll()));
+        //finds the first room, prints its humidity
         System.out.println(roomRepository.findAll().stream().findFirst().get().getRoomRecordings().stream().findFirst().get().getHumidity());
+        //finds the room with Id 1, and prints room name
         System.out.println(roomRepository.findByRoomId(1).get().getRoomName());
     }
 }
