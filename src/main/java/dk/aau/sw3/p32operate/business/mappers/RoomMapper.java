@@ -12,13 +12,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Component
+//A mapper class that converts RoomEntity objects from the data access layer into Room models used in the business layer, including all of the room's records
 public class RoomMapper implements IRoomMapper {
+    //Mapper used to convert each RoomRecordEntity belonging to a room into a RoomRecord model
     private final IRoomRecordMapper recordMapper;
 
     public RoomMapper(IRoomRecordMapper roomRecordMapper){
         recordMapper = roomRecordMapper;
     }
 
+    //Maps a single RoomEntity to a Room model by mapping each of its room recordings to a RoomRecord and copying its id and name.
+    //The Room is created first so that it can be passed to the record mapper, which links each record back to its room
     @Override
     public Room mapToRoom(RoomEntity roomEntity){
         List<RoomRecord> records = new ArrayList<>();
