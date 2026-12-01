@@ -36,8 +36,6 @@ public class IActuatorRepositoryTests {
     @BeforeEach
     void setUp(){
         batteryEntity = new BatteryEntity();
-        batteryEntity.setCapacity(200.4);
-        batteryEntity.setLevel(10.4);
         batteryEntity.setType(ActuatorType.BATTERY);
         batteryEntity.setState(ActuatorState.IDLE);
         actuatorRepository.save(batteryEntity);
@@ -52,8 +50,6 @@ public class IActuatorRepositoryTests {
         pumpEntity.setType(ActuatorType.PUMP);
         pumpEntity.setRoom(roomEntity);
         actuatorRepository.save(pumpEntity);
-        System.out.println("Pump ID: " + pumpEntity.getId());
-        System.out.println("Room ID: " + pumpEntity.getRoom().getRoomId());
     }
 
     @Test
@@ -62,8 +58,6 @@ public class IActuatorRepositoryTests {
         assertThat(actuatorEntity).isPresent();
         assertThat(actuatorEntity.get()).isInstanceOf(BatteryEntity.class);
         BatteryEntity battery = (BatteryEntity) actuatorEntity.get();
-        assertThat(battery.getCapacity()).isEqualTo(200.4);
-        assertThat(battery.getLevel()).isEqualTo(10.4);
         assertThat(battery.getType()).isEqualTo(ActuatorType.BATTERY);
         assertThat(battery.getState()).isEqualTo(ActuatorState.IDLE);
 

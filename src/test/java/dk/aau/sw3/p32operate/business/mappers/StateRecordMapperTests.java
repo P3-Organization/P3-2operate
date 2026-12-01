@@ -8,6 +8,7 @@ import dk.aau.sw3.p32operate.business.models.Abstract.Actuator;
 import dk.aau.sw3.p32operate.common.enums.ActuatorState;
 import dk.aau.sw3.p32operate.common.enums.ActuatorType;
 import dk.aau.sw3.p32operate.dataAccess.entities.ActuatorEntity;
+import dk.aau.sw3.p32operate.dataAccess.entities.BatteryEntity;
 import dk.aau.sw3.p32operate.dataAccess.entities.StateRecordEntity;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -29,10 +30,12 @@ public class StateRecordMapperTests {
 
     @Test
     public void testThatASingleStateRecordIsMappedCorrectly(){
-        ActuatorEntity actuatorEntity = new ActuatorEntity();
+        BatteryEntity actuatorEntity = new BatteryEntity();
         actuatorEntity.setState(ActuatorState.IDLE);
         actuatorEntity.setId(1);
         actuatorEntity.setType(ActuatorType.BATTERY);
+        actuatorEntity.setStateRecords(new ArrayList<>());
+        actuatorEntity.setCapacity(100);
 
         StateRecordEntity recordEntity = new StateRecordEntity();
         recordEntity.setActuator(actuatorEntity);
@@ -53,10 +56,12 @@ public class StateRecordMapperTests {
 
     @Test
     public void testThatMultipleRecordIsMappedCorrectly(){
-        ActuatorEntity actuatorEntity = new ActuatorEntity();
+        BatteryEntity actuatorEntity = new BatteryEntity();
         actuatorEntity.setState(ActuatorState.IDLE);
         actuatorEntity.setId(1);
         actuatorEntity.setType(ActuatorType.BATTERY);
+        actuatorEntity.setStateRecords(new ArrayList<>());
+        actuatorEntity.setCapacity(100);
 
         StateRecordEntity recordEntity1 = new StateRecordEntity();
         recordEntity1.setActuator(actuatorEntity);

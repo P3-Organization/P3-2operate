@@ -8,6 +8,7 @@ import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Getter
 @Setter
@@ -18,6 +19,7 @@ public class Battery extends Actuator {
 
     private double level;
     private double capacity;
+    private List<BatteryRecord> batteryRecords;
 
     public Battery() {
         super(0, ActuatorState.IDLE, new ArrayList<>());
@@ -48,19 +50,19 @@ public class Battery extends Actuator {
     }
 
     public void stopCharge() {
-        setState(ActuatorState.BATTERY_CHARGING);
+        setState(ActuatorState.IDLE);
         System.out.println("STOPPED CHARGING BATTERY");
     }
 
-    static void main() {
-        Battery battery = new Battery();
-
-        battery.getLevel();
-        System.out.println(battery.level);
-        battery.setLevel(37);
-        System.out.println(battery.level);
-
-
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Battery that = (Battery) o;
+        return Objects.equals(getId(), that.getId());
     }
 
+    @Override
+    public int hashCode() {
+        return Objects.hash(getId());
+    }
 }

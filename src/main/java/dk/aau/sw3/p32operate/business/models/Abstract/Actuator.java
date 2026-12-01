@@ -2,12 +2,14 @@ package dk.aau.sw3.p32operate.business.models.Abstract;
 
 import dk.aau.sw3.p32operate.business.models.StateRecord;
 import dk.aau.sw3.p32operate.common.enums.ActuatorState;
+import dk.aau.sw3.p32operate.common.enums.ActuatorType;
 
 import java.util.List;
 
 public abstract class Actuator {
     private int id;
-    ActuatorState state;
+    private ActuatorState state;
+    private ActuatorType actuatorType;
     private List<StateRecord> stateRecords;
 
     public Actuator(){
@@ -27,6 +29,14 @@ public abstract class Actuator {
     }
 
     public int getId(){return id;}
+
+    public ActuatorType getActuatorType() {
+        return actuatorType;
+    }
+
+    public void setActuatorType(ActuatorType actuatorType) {
+        this.actuatorType = actuatorType;
+    }
 
     public void setId(int id){this.id = id;}
 

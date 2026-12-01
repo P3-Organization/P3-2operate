@@ -47,4 +47,9 @@ public class Pump extends Actuator {
         Pump that = (Pump) o;
         return Objects.equals(getId(), that.getId());
     }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getId());
+    }
 }

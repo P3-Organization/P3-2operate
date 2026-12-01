@@ -8,5 +8,5 @@ import java.util.Optional;
 public interface IActuatorRepository extends Repository<ActuatorEntity, Integer> {
     Optional<ActuatorEntity> findById(Integer id);
 
-    void save (ActuatorEntity entity);
+    ActuatorEntity save (ActuatorEntity entity);
 }

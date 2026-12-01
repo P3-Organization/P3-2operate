@@ -1,13 +1,11 @@
 package dk.aau.sw3.p32operate.business.mappers;
 
 import dk.aau.sw3.p32operate.business.mappers.interfaces.IActuatorMapper;
+import dk.aau.sw3.p32operate.business.mappers.interfaces.IBatteryRecordMapper;
 import dk.aau.sw3.p32operate.business.mappers.interfaces.IRoomMapper;
 import dk.aau.sw3.p32operate.business.mappers.interfaces.IStateRecordMapper;
-import dk.aau.sw3.p32operate.business.models.Battery;
-import dk.aau.sw3.p32operate.business.models.Pump;
+import dk.aau.sw3.p32operate.business.models.*;
 import dk.aau.sw3.p32operate.business.models.Abstract.Actuator;
-import dk.aau.sw3.p32operate.business.models.Room;
-import dk.aau.sw3.p32operate.business.models.StateRecord;
 import dk.aau.sw3.p32operate.common.enums.ActuatorType;
 import dk.aau.sw3.p32operate.dataAccess.entities.*;
 import org.springframework.stereotype.Component;
@@ -18,9 +16,11 @@ import java.util.List;
 public class ActuatorMapper implements IActuatorMapper {
 
     IStateRecordMapper stateRecordMapper;
+    IBatteryRecordMapper batteryRecordMapper;
 
-    public ActuatorMapper(IStateRecordMapper stateRecordMapper) {
+    public ActuatorMapper(IStateRecordMapper stateRecordMapper, IBatteryRecordMapper batteryRecordMapper) {
         this.stateRecordMapper = stateRecordMapper;
+        this.batteryRecordMapper = batteryRecordMapper;
     }
 
     @Override
@@ -34,10 +34,17 @@ public class ActuatorMapper implements IActuatorMapper {
             Battery actuator = new Battery();
             actuator.setId(actuatorEntity.getId());
             actuator.setState(actuatorEntity.getState());
-            actuator.setLevel(((BatteryEntity) actuatorEntity).getLevel());
-            actuator.setCapacity(((BatteryEntity) actuatorEntity).getCapacity());
             List<StateRecord> stateRecords = stateRecordMapper.mapFromEntityListToStateRecordList(actuatorEntity.getStateRecords(), actuator);
+            List<BatteryRecord> batteryRecords = batteryRecordMapper.mapFromMultipleEntitiesToBatteryRecords((((BatteryEntity) actuatorEntity).getBatteryRecordEntities()), actuator );
+            if(batteryRecords.size() > 0){
+                actuator.setLevel(((BatteryEntity) actuatorEntity).getBatteryRecordEntities().getFirst().getLevel());
+            }else {
+                actuator.setLevel(0);
+            }
+            actuator.setCapacity(((BatteryEntity) actuatorEntity).getCapacity());
+            actuator.setBatteryRecords(batteryRecords);
             actuator.setStateRecords(stateRecords);
+            actuator.setActuatorType(ActuatorType.BATTERY);
             return actuator;
         }else  if(actuatorEntity.getType()==ActuatorType.PUMP){
             Pump actuator = new Pump();
@@ -46,6 +53,7 @@ public class ActuatorMapper implements IActuatorMapper {
             actuator.setRoom(room);
             List<StateRecord> stateRecords = stateRecordMapper.mapFromEntityListToStateRecordList(actuatorEntity.getStateRecords(), actuator);
             actuator.setStateRecords(stateRecords);
+            actuator.setActuatorType(ActuatorType.PUMP);
             return actuator;
         }
         return null;
@@ -58,17 +66,18 @@ public class ActuatorMapper implements IActuatorMapper {
 
     @Override
     public ActuatorEntity mapActuatorToEntity(Actuator e, RoomEntity roomEntity) {
-        if(e instanceof Battery){
+        if(e.getActuatorType() == ActuatorType.BATTERY){
             BatteryEntity batteryEntity = new BatteryEntity();
             List<StateRecordEntity> stateRecordEntities = stateRecordMapper.mapFromStateRecordListToEntityList(e.getStateRecords(), batteryEntity);
+            List<BatteryRecordEntity> batteryRecordEntities = batteryRecordMapper.mapFromMultipleBatteryRecordsToEntities(((Battery) e).getBatteryRecords(), batteryEntity);
+            batteryEntity.setBatteryRecordEntities(batteryRecordEntities);
             batteryEntity.setState(e.getState());
             batteryEntity.setType(ActuatorType.BATTERY);
             batteryEntity.setCapacity(((Battery) e).getCapacity());
-            batteryEntity.setLevel(((Battery) e).getLevel());
             batteryEntity.setId(e.getId());
             batteryEntity.setStateRecords(stateRecordEntities);
             return batteryEntity;
-        }else  if(e instanceof Pump){
+        }else  if(e.getActuatorType() == ActuatorType.PUMP){
             PumpEntity pumpEntity = new PumpEntity();
             List<StateRecordEntity> stateRecordEntities = stateRecordMapper.mapFromStateRecordListToEntityList(e.getStateRecords(), pumpEntity);
             pumpEntity.setRoom(roomEntity);

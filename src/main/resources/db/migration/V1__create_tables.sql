@@ -16,7 +16,7 @@ CREATE TABLE temp_room_recordings (
 
 CREATE TABLE rooms(
     room_id INT PRIMARY KEY ,
-    room_name VARCHAR(255) NOT NULL
+    room_name VARCHAR(255) NOT NULL UNIQUE
 );
 
 CREATE TABLE room_recordings (
@@ -57,7 +57,6 @@ CREATE TABLE pumps (
 CREATE TABLE batteries (
     id INT PRIMARY KEY NOT NULL,
     capacity DOUBLE PRECISION NOT NULL,
-    level DOUBLE PRECISION NOT NULL,
     CONSTRAINT fk_battery_to_actuator_id
         FOREIGN KEY (id)
         REFERENCES actuators(id)
@@ -76,4 +75,14 @@ CREATE TABLE state_records (
         ON DELETE RESTRICT
 );
 
+CREATE TABLE battery_records (
+    id SERIAL PRIMARY KEY NOT NULL,
+    time TIMESTAMP NOT NULL,
+    level DOUBLE PRECISION NOT NULL,
+    battery_id INT NOT NULL,
+    CONSTRAINT fk_battery_id
+        FOREIGN KEY (battery_id)
+        REFERENCES batteries(id)
+        ON DELETE RESTRICT
+);
 

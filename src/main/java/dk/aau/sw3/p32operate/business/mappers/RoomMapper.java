@@ -59,8 +59,8 @@ public class RoomMapper implements IRoomMapper {
         PumpEntity pump = (PumpEntity) actuatorMapper.mapActuatorToEntity(room.getPump(), roomEntity);
         roomEntity.setPump(pump);
         roomEntity.setRoomRecordings(records);
-        roomEntity.setRoomId(roomEntity.getRoomId());
-        roomEntity.setRoomName(roomEntity.getRoomName());
+        roomEntity.setRoomId(room.getRoomId());
+        roomEntity.setRoomName(room.getRoomName());
 
         return roomEntity;
     }

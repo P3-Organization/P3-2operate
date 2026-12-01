@@ -44,7 +44,6 @@ public class IStateRecordRepositoryTests {
         actuator1.setState(ActuatorState.IDLE);
         actuator1.setType(ActuatorType.BATTERY);
         actuator1.setCapacity(100);
-        actuator1.setLevel(0);
         actuatorRepository.save(actuator1);
 
         record1 = new StateRecordEntity();

@@ -116,4 +116,11 @@ public class IRoomRepositoryTests {
             entityManager.flush();
         }).isInstanceOf(ConstraintViolationException.class);
     }
+
+    @Test
+    void testThatRoomCanBeFoundByName(){
+        Optional<RoomEntity> entity = roomRepository.findByRoomName(testRoom2.getRoomName());
+        assertThat(entity).isPresent();
+        assertThat(entity.get()).isEqualTo(testRoom2);
+    }
 }
