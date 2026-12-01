@@ -7,7 +7,6 @@ import dk.aau.sw3.p32operate.common.enums.ActuatorState;
 import dk.aau.sw3.p32operate.common.enums.ActuatorType;
 import dk.aau.sw3.p32operate.dataAccess.entities.BatteryEntity;
 import dk.aau.sw3.p32operate.dataAccess.entities.BatteryRecordEntity;
-import dk.aau.sw3.p32operate.dataAccess.repositories.IBatteryRecordRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

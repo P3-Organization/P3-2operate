@@ -3,17 +3,13 @@ package dk.aau.sw3.p32operate.presentation.controllers;
 import dk.aau.sw3.p32operate.business.mappers.interfaces.IActuatorMapper;
 import dk.aau.sw3.p32operate.business.mappers.interfaces.IRoomMapper;
 import dk.aau.sw3.p32operate.business.models.Battery;
-import dk.aau.sw3.p32operate.business.models.Pump;
 import dk.aau.sw3.p32operate.business.models.Room;
 import dk.aau.sw3.p32operate.business.services.interfaces.IBatteryService;
-import dk.aau.sw3.p32operate.business.services.interfaces.IConsumptionService;
 import dk.aau.sw3.p32operate.business.services.interfaces.IRoomService;
 import dk.aau.sw3.p32operate.dataAccess.entities.ActuatorEntity;
-import dk.aau.sw3.p32operate.dataAccess.entities.BatteryEntity;
 import dk.aau.sw3.p32operate.dataAccess.entities.RoomEntity;
 import dk.aau.sw3.p32operate.dataAccess.repositories.IActuatorRepository;
 import dk.aau.sw3.p32operate.dataAccess.repositories.IRoomRepository;
-import dk.aau.sw3.p32operate.presentation.mappers.ConsumptionDTOMapper;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 

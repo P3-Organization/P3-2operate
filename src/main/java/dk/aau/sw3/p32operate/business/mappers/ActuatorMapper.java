@@ -2,7 +2,6 @@ package dk.aau.sw3.p32operate.business.mappers;
 
 import dk.aau.sw3.p32operate.business.mappers.interfaces.IActuatorMapper;
 import dk.aau.sw3.p32operate.business.mappers.interfaces.IBatteryRecordMapper;
-import dk.aau.sw3.p32operate.business.mappers.interfaces.IRoomMapper;
 import dk.aau.sw3.p32operate.business.mappers.interfaces.IStateRecordMapper;
 import dk.aau.sw3.p32operate.business.models.*;
 import dk.aau.sw3.p32operate.business.models.Abstract.Actuator;

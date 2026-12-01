@@ -12,7 +12,6 @@ import dk.aau.sw3.p32operate.business.services.interfaces.IBatteryService;
 import dk.aau.sw3.p32operate.common.enums.ActuatorState;
 import dk.aau.sw3.p32operate.common.enums.ActuatorType;
 import dk.aau.sw3.p32operate.dataAccess.entities.ActuatorEntity;
-import dk.aau.sw3.p32operate.dataAccess.entities.BatteryEntity;
 import dk.aau.sw3.p32operate.dataAccess.entities.StateRecordEntity;
 import dk.aau.sw3.p32operate.dataAccess.repositories.IActuatorRepository;
 import dk.aau.sw3.p32operate.dataAccess.repositories.IStateRecordRepository;

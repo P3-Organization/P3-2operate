@@ -2,11 +2,9 @@ package dk.aau.sw3.p32operate.business.models;
 
 import dk.aau.sw3.p32operate.business.models.Abstract.Actuator;
 import dk.aau.sw3.p32operate.common.enums.ActuatorState;
-import dk.aau.sw3.p32operate.dataAccess.entities.RoomEntity;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.lang.classfile.instruction.ReturnInstruction;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
