@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,21 +13,25 @@
 <body>
 <div class="box">
     <h1>Registrer</h1>
-    <form action="/register" method="post">
-        <input type="text" name="username" placeholder="Brugernavn">
-        <input type="password" name="adgangskode" placeholder="Adgangskode">
-        <input type="password" name="bekræftAdgangskode" placeholder="Bekræft adgangskode">
+    <form th:action="@{/register}" method="post">
+        <input type="text" name="username" placeholder="Brugernavn" th:value="${username}" required>
+        <input type="password" name="password" placeholder="Adgangskode" minlength="8" maxlength="32" required>
+        <input type="password" name="confirmPassword" placeholder="Bekræft adgangskode" minlength="8" maxlength="32" required>
 
-        <input class="gap" type="tel" name="phoneNumber" placeholder="Telefon nummer">
-        <input type="email" name="email" placeholder="Email">
+        <input class="gap" type="tel" name="phoneNumber" placeholder="Telefon nummer" minlength="8" maxlength="8" th:value="${phoneNumber}" required>
+        <input type="email" name="email" placeholder="Email" th:value="${email}" required>
 
-        <input class="gap" type="text" name="adminKode" placeholder="Indtast admin kode">
+        <input class="gap" type="text" name="adminCode" placeholder="Indtast admin kode" required>
 
         <button type="submit">Registrer</button>
     </form>
     <a th:href="@{/login}">
         <button type="button" class="login-button">Login</button>
     </a>
+    <div th:if="${message != null}"
+         style="color:black"
+         th:text="${message}">
+    </div>
 </div>
 </body>
 </html>
