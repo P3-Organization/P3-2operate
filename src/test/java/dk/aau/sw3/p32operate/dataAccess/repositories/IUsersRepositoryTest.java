@@ -81,7 +81,7 @@ public class IUsersRepositoryTest {
     }
 
     @Test
-    void testThatNonExistantUserReturnsEmpty() {
+    void testThatNonExistentUserReturnsEmpty() {
         Optional<UserEntity> user = userRepository.findByUsername("Non-existent user");
         assertThat(user).isEmpty();
     }
