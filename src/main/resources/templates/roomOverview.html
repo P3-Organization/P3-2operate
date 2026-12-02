@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -22,7 +22,7 @@
 
 <div class="sidebar">
     <div class="info">
-        <img src="Profile_image.avif" class="user_image">
+        <img src="/images/Profile_image.avif" class="user_image">
         <h3>Profil Info:</h3>
         <p>Navn:</p>
         <p>Email:</p>
@@ -54,18 +54,18 @@
 <h1>Værelser:</h1>
 <div class="container">
     <div class="button-group">
-        <button id="49" onclick="location.href='dataOverview.html'">49</button>
-        <button id="50">50</button>
-        <button id="61">61</button>
-        <button id="62">62</button>
-        <button id="63">63</button>
-        <button id="64">64</button>
+        <button type="button" id="49" onclick="window.location.href='/dataOverview/49'">49</button>
+        <button type="button" id="50" onclick="window.location.href='/dataOverview/50'">50</button>
+        <button type="button" id="61" onclick="window.location.href='/dataOverview/61'">61</button>
+        <button type="button" id="62" onclick="window.location.href='/dataOverview/62'">62</button>
+        <button type="button" id="63" onclick="window.location.href='/dataOverview/63'">63</button>
+        <button type="button" id="64" onclick="window.location.href='/dataOverview/64'">64</button>
         <br>
-        <button id="ST_Køkken">ST Køkken</button>
-        <button id="Syd_fløj">Syd Fløj</button>
-        <button id="Hall_S">Hall S.</button>
-        <button id="Hall_N">Hall N.</button>
-        <button id="Fjordstuen">Fjordstuen</button>
+        <button type="button" id="ST_Køkken" onclick="window.location.href='/dataOverview/ST_Køkken'">ST Køkken</button>
+        <button type="button" id="Syd_fløj" onclick="window.location.href='/dataOverview/Syd_fløj'">Syd Fløj</button>
+        <button type="button" id="Hall_S" onclick="window.location.href='/dataOverview/Hall_S'">Hall S.</button>
+        <button type="button" id="Hall_N" onclick="window.location.href='/dataOverview/Hall_N'">Hall N.</button>
+        <button type="button" id="Fjordstuen" onclick="window.location.href='/dataOverview/Fjordstuen'">Fjordstuen</button>
     </div>
 </div>
 

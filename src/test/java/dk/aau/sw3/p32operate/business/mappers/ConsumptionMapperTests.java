@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @SpringBootTest
-public class ConsumptionMapperTest {
+public class ConsumptionMapperTests {
     @Autowired
     private IConsumptionMapper mapper;
 
