@@ -4,5 +4,7 @@ import dk.aau.sw3.p32operate.business.models.Room;
 import dk.aau.sw3.p32operate.dataAccess.entities.RoomEntity;
 
 public interface IRoomMapper {
-    Room mapToRoom(RoomEntity roomEntity);
+    Room mapFromEntityToRoom(RoomEntity roomEntity);
+
+    RoomEntity mapFromRoomToEntity(Room room);
 }

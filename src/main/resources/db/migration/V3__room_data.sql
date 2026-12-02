@@ -20,6 +20,14 @@ INSERT INTO room_recordings(room_id, time, humidity, hoa_humidity, temperature, 
 SELECT 1, time, humidity, hoa_humidity, temperature, hoa_temperature, REPLACE("signal_temperature", ',', '.')::DOUBLE PRECISION
 FROM temp_room_recordings;
 
+WITH new_actuator AS (
+    INSERT INTO actuators (state, type)
+    VALUES ('IDLE', 'PUMP')
+    RETURNING id
+)
+INSERT INTO pumps (id, room_id)
+SELECT id, 1
+FROM new_actuator;
 
 TRUNCATE TABLE temp_room_recordings;
 
@@ -35,6 +43,16 @@ INSERT INTO room_recordings(room_id, time, humidity, hoa_humidity, temperature, 
 SELECT 2, time, humidity, hoa_humidity, temperature, hoa_temperature, REPLACE("signal_temperature", ',', '.')::DOUBLE PRECISION
 FROM temp_room_recordings;
 
+
+WITH new_actuator AS (
+INSERT INTO actuators (state, type)
+VALUES ('IDLE', 'PUMP')
+    RETURNING id
+    )
+INSERT INTO pumps (id, room_id)
+SELECT id, 2
+FROM new_actuator;
+
 TRUNCATE TABLE temp_room_recordings;
 
 --Hall Syd
@@ -48,6 +66,16 @@ VALUES (3,'Hall syd');
 INSERT INTO room_recordings(room_id, time, humidity, hoa_humidity, temperature, hoa_temperature, signal_temperature)
 SELECT 3, time, humidity, hoa_humidity, temperature, hoa_temperature, REPLACE("signal_temperature", ',', '.')::DOUBLE PRECISION
 FROM temp_room_recordings;
+
+
+WITH new_actuator AS (
+INSERT INTO actuators (state, type)
+VALUES ('IDLE', 'PUMP')
+    RETURNING id
+    )
+INSERT INTO pumps (id, room_id)
+SELECT id, 3
+FROM new_actuator;
 
 TRUNCATE TABLE temp_room_recordings;
 
@@ -63,6 +91,16 @@ INSERT INTO room_recordings(room_id, time, humidity, hoa_humidity, temperature, 
 SELECT 4, time, humidity, hoa_humidity, temperature, hoa_temperature, REPLACE("signal_temperature", ',', '.')::DOUBLE PRECISION
 FROM temp_room_recordings;
 
+
+WITH new_actuator AS (
+INSERT INTO actuators (state, type)
+VALUES ('IDLE', 'PUMP')
+    RETURNING id
+    )
+INSERT INTO pumps (id, room_id)
+SELECT id, 4
+FROM new_actuator;
+
 TRUNCATE TABLE temp_room_recordings;
 
 --Restaurant syd
@@ -76,6 +114,16 @@ VALUES (5,'Restaurant syd');
 INSERT INTO room_recordings(room_id, time, humidity, hoa_humidity, temperature, hoa_temperature, signal_temperature)
 SELECT 5, time, humidity, hoa_humidity, temperature, hoa_temperature, REPLACE("signal_temperature", ',', '.')::DOUBLE PRECISION
 FROM temp_room_recordings;
+
+
+WITH new_actuator AS (
+INSERT INTO actuators (state, type)
+VALUES ('IDLE', 'PUMP')
+    RETURNING id
+    )
+INSERT INTO pumps (id, room_id)
+SELECT id, 5
+FROM new_actuator;
 
 TRUNCATE TABLE temp_room_recordings;
 
@@ -91,6 +139,16 @@ INSERT INTO room_recordings(room_id,time, humidity, hoa_humidity, temperature, h
 SELECT 6, time, humidity, hoa_humidity, temperature, hoa_temperature, REPLACE("signal_temperature", ',', '.')::DOUBLE PRECISION
 FROM temp_room_recordings;
 
+
+WITH new_actuator AS (
+INSERT INTO actuators (state, type)
+VALUES ('IDLE', 'PUMP')
+    RETURNING id
+    )
+INSERT INTO pumps (id, room_id)
+SELECT id, 6
+FROM new_actuator;
+
 TRUNCATE TABLE temp_room_recordings;
 
 --Room 50
@@ -104,6 +162,16 @@ VALUES (7,'Room 50');
 INSERT INTO room_recordings(room_id,time, humidity, hoa_humidity, temperature, hoa_temperature, signal_temperature)
 SELECT 7,  time, humidity, hoa_humidity, temperature, hoa_temperature, REPLACE("signal_temperature", ',', '.')::DOUBLE PRECISION
 FROM temp_room_recordings;
+
+
+WITH new_actuator AS (
+INSERT INTO actuators (state, type)
+VALUES ('IDLE', 'PUMP')
+    RETURNING id
+    )
+INSERT INTO pumps (id, room_id)
+SELECT id, 7
+FROM new_actuator;
 
 TRUNCATE TABLE temp_room_recordings;
 
@@ -119,6 +187,16 @@ INSERT INTO room_recordings(room_id,time, humidity, hoa_humidity, temperature, h
 SELECT 8, time, humidity, hoa_humidity, temperature, hoa_temperature, REPLACE("signal_temperature", ',', '.')::DOUBLE PRECISION
 FROM temp_room_recordings;
 
+
+WITH new_actuator AS (
+INSERT INTO actuators (state, type)
+VALUES ('IDLE', 'PUMP')
+    RETURNING id
+    )
+INSERT INTO pumps (id, room_id)
+SELECT id, 8
+FROM new_actuator;
+
 TRUNCATE TABLE temp_room_recordings;
 
 --Room 62
@@ -132,6 +210,16 @@ VALUES (9,'Room 62');
 INSERT INTO room_recordings(room_id,time, humidity, hoa_humidity, temperature, hoa_temperature, signal_temperature)
 SELECT 9, time, humidity, hoa_humidity, temperature, hoa_temperature, REPLACE("signal_temperature", ',', '.')::DOUBLE PRECISION
 FROM temp_room_recordings;
+
+
+WITH new_actuator AS (
+INSERT INTO actuators (state, type)
+VALUES ('IDLE', 'PUMP')
+    RETURNING id
+    )
+INSERT INTO pumps (id, room_id)
+SELECT id, 9
+FROM new_actuator;
 
 TRUNCATE TABLE temp_room_recordings;
 
@@ -147,6 +235,16 @@ INSERT INTO room_recordings(room_id,time, humidity, hoa_humidity, temperature, h
 SELECT 10,time, humidity, hoa_humidity, temperature, hoa_temperature, REPLACE("signal_temperature", ',', '.')::DOUBLE PRECISION
 FROM temp_room_recordings;
 
+
+WITH new_actuator AS (
+INSERT INTO actuators (state, type)
+VALUES ('IDLE', 'PUMP')
+    RETURNING id
+    )
+INSERT INTO pumps (id, room_id)
+SELECT id, 10
+FROM new_actuator;
+
 TRUNCATE TABLE temp_room_recordings;
 
 --Room 64
@@ -160,6 +258,16 @@ VALUES (11,'Room 64');
 INSERT INTO room_recordings(room_id,time, humidity, hoa_humidity, temperature, hoa_temperature, signal_temperature)
 SELECT 11, time, humidity, hoa_humidity, temperature, hoa_temperature, REPLACE("signal_temperature", ',', '.')::DOUBLE PRECISION
 FROM temp_room_recordings;
+
+
+WITH new_actuator AS (
+INSERT INTO actuators (state, type)
+VALUES ('IDLE', 'PUMP')
+    RETURNING id
+    )
+INSERT INTO pumps (id, room_id)
+SELECT id, 11
+FROM new_actuator;
 
 TRUNCATE TABLE temp_room_recordings;
 
@@ -175,6 +283,16 @@ INSERT INTO room_recordings(room_id,time, humidity, hoa_humidity, temperature, h
 SELECT 12,time, humidity, hoa_humidity, temperature, hoa_temperature, REPLACE("signal_temperature", ',', '.')::DOUBLE PRECISION
 FROM temp_room_recordings;
 
+
+WITH new_actuator AS (
+INSERT INTO actuators (state, type)
+VALUES ('IDLE', 'PUMP')
+    RETURNING id
+    )
+INSERT INTO pumps (id, room_id)
+SELECT id, 12
+FROM new_actuator;
+
 TRUNCATE TABLE temp_room_recordings;
 
 --Sydfløj
@@ -188,5 +306,15 @@ VALUES (13,'Sydfløj');
 INSERT INTO room_recordings(room_id,time, humidity, hoa_humidity, temperature, hoa_temperature, signal_temperature)
 SELECT 13, time, humidity, hoa_humidity, temperature, hoa_temperature, REPLACE("signal_temperature", ',', '.')::DOUBLE PRECISION
 FROM temp_room_recordings;
+
+
+WITH new_actuator AS (
+INSERT INTO actuators (state, type)
+VALUES ('IDLE', 'PUMP')
+    RETURNING id
+    )
+INSERT INTO pumps (id, room_id)
+SELECT id, 13
+FROM new_actuator;
 
 TRUNCATE TABLE temp_room_recordings;
