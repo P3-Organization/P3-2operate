@@ -124,5 +124,5 @@ await initializeSimulation();
 app.listen(port, () => {
     console.log(`Mock API running on port ${port}`);
 
-    void startSimulation();
+    startSimulation();
 });

@@ -134,8 +134,9 @@ export function simulateTemperatures(): void {
             pump.temperature -= 0.2;
         }
 
-        pump.temperature = Math.max(15, Math.min(35, pump.temperature)
-        );
+        pump.temperature = Math.max(15, Math.min(35, pump.temperature));
+
+        pump.temperature = Math.round(pump.temperature * 10) / 10;
     }
 }
 
@@ -169,6 +170,8 @@ export async function saveRoomMeasurements(): Promise<void> {
     }
 }
 
+
+
 export async function saveBatteryMeasurements(): Promise<void> {
     for (const battery of batteries) {
         await pool.query(`
@@ -195,14 +198,20 @@ export async function runSimulation(): Promise<void> {
     console.log("Simulation measurements saved");
 }
 
-const SIMULATION_INTERVAL = 5 * 60 * 1000;
 
-export async function startSimulation(): Promise<void> {
-    try {
-        await runSimulation();
-    } catch (error) {
-        console.error("Simulation failed:", error);
-    }
+const SIMULATION_INTERVAL = Number(process.env.SIMULATION_INTERVAL_MS ?? 300000);
 
-    setTimeout(startSimulation, SIMULATION_INTERVAL);
+if (!Number.isSafeInteger(SIMULATION_INTERVAL) || SIMULATION_INTERVAL <= 0 || SIMULATION_INTERVAL > 2147483647) {
+    throw new Error("Invalid simulation interval");
+}
+
+export function startSimulation(): void {
+    setTimeout(async () => {
+        try {
+            await runSimulation();
+        } catch (error) {
+            console.error("Simulation failed:", error);
+        }
+        startSimulation();
+    }, SIMULATION_INTERVAL);
 }
