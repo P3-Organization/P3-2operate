@@ -1,9 +1,8 @@
 package dk.aau.sw3.p32operate.dataAccess.repositories;
 
-
 import dk.aau.sw3.p32operate.dataAccess.entities.RoomEntity;
 import dk.aau.sw3.p32operate.dataAccess.entities.RoomRecordEntity;
-import org.junit.jupiter.api.AfterEach;
+import org.hibernate.exception.ConstraintViolationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,13 +14,16 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @DataJpaTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:testdb",
         "spring.jpa.hibernate.ddl-auto=create-drop",
         "spring.flyway.enabled=false"
 })
-public class IRoomRecordRepositoryTest {
+
+
+public class IRoomRepositoryTests {
     @Autowired
     private IRoomRepository roomRepository;
 
@@ -32,10 +34,11 @@ public class IRoomRecordRepositoryTest {
     private TestEntityManager entityManager;
 
     RoomEntity testRoom1;
+    RoomEntity testRoom2;
+    RoomEntity testRoom3;
 
     RoomRecordEntity record1;
     RoomRecordEntity record2;
-    RoomRecordEntity record3;
 
     @BeforeEach
     public void setUp(){
@@ -64,61 +67,60 @@ public class IRoomRecordRepositoryTest {
         record2.setSignalTemperature(17.5);
         recordRepository.save(record2);
 
-        record3 = new RoomRecordEntity();
-        record3.setRoom(testRoom1);
-        record3.setTime(LocalDateTime.of(2026,11,10,2,0,0));
-        record3.setHumidity(20.1);
-        record3.setHoaHumidity(null);
-        record3.setTemperature(38.4);
-        record3.setHoaTemperature(32.1);
-        record3.setSignalTemperature(11.5);
-        recordRepository.save(record3);
+        testRoom2 = new RoomEntity();
+        testRoom2.setRoomId(2);
+        testRoom2.setRoomName("Test room 2");
+        roomRepository.save(testRoom2);
 
+        testRoom3 = new RoomEntity();
+        testRoom3.setRoomId(3);
+        testRoom3.setRoomName("Test room 3");
+        roomRepository.save(testRoom3);
     }
 
     @Test
-    void testThatInsertedRecordCanBeFound(){
-        Optional<RoomRecordEntity> record = recordRepository.findById(record1.getId());
-        assertThat(record).isPresent();
-        assertThat(record.get()).isEqualTo(record1);
+    void testThatInsertedRoomCanBeFound(){
+        Optional<RoomEntity> room = roomRepository.findByRoomId(testRoom1.getRoomId());
+        assertThat(room).isPresent();
+        assertThat(room.get()).isEqualTo(testRoom1);
     }
 
     @Test
     void testThatAllInsertedRoomsCanBeFound(){
-        List<RoomRecordEntity> entities = recordRepository.findAll();
+        List<RoomEntity> entities = roomRepository.findAll();
         assertThat(entities).hasSize(3);
-        assertThat(entities).contains(record1, record2, record3);
+        assertThat(entities).contains(testRoom1, testRoom2, testRoom3);
     }
 
     @Test
     void testThatNonExistingEntityReturnEmpty(){
-        Optional<RoomRecordEntity> entity = recordRepository.findById(5);
+        Optional<RoomEntity> entity = roomRepository.findByRoomId(5);
         assertThat(entity).isEmpty();
     }
 
     @Test
-    void testThatRoomCanBeFound(){
-        Optional<RoomRecordEntity> entity = recordRepository.findById(record1.getId());
+    void testThatRoomRecordsCanBeFound(){
+        entityManager.flush();
+        entityManager.clear();
+
+        Optional<RoomEntity> entity = roomRepository.findByRoomId(testRoom1.getRoomId());
         assertThat(entity).isPresent();
-        assertThat(entity.get().getRoom()).isEqualTo(testRoom1);
+        assertThat(entity.get().getRoomRecordings()).hasSize(2);
+        assertThat(entity.get().getRoomRecordings()).contains(record1, record2);
     }
 
     @Test
-    void testThatRecordCanBeDeleted(){
-        Optional<RoomRecordEntity> entity = recordRepository.findById(record2.getId());
-        assertThat(entity).isPresent();
-        recordRepository.delete(record2);
-        entity = recordRepository.findById(record2.getId());
-        assertThat(entity).isEmpty();
+    void testThatRoomCantBeDeleted(){
+        assertThatThrownBy(()->{
+            roomRepository.delete(testRoom1);
+            entityManager.flush();
+        }).isInstanceOf(ConstraintViolationException.class);
     }
 
-
-    @AfterEach
-    public void tearDown(){
-        roomRepository.delete(testRoom1);
-
-        recordRepository.delete(record1);
-        recordRepository.delete(record2);
-        recordRepository.delete(record3);
+    @Test
+    void testThatRoomCanBeFoundByName(){
+        Optional<RoomEntity> entity = roomRepository.findByRoomName(testRoom2.getRoomName());
+        assertThat(entity).isPresent();
+        assertThat(entity.get()).isEqualTo(testRoom2);
     }
 }
