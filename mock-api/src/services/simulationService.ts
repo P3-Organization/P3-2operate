@@ -199,7 +199,7 @@ export async function runSimulation(): Promise<void> {
 }
 
 
-const SIMULATION_INTERVAL = Number(process.env.SIMULATION_INTERVAL_MS ?? 300000);
+const SIMULATION_INTERVAL = Number(process.env.SIMULATION_INTERVAL_MS ?? 15000);
 
 if (!Number.isSafeInteger(SIMULATION_INTERVAL) || SIMULATION_INTERVAL <= 0 || SIMULATION_INTERVAL > 2147483647) {
     throw new Error("Invalid simulation interval");
