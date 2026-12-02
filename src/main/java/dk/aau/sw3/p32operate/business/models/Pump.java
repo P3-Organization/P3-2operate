@@ -16,7 +16,6 @@ import java.util.Objects;
 CHANGE STATE IN SQL WHEN STATE IS CHANGES (ON THE ACTUATOR AND CREATE A NEW RECORD
  */
 public class Pump extends Actuator {
-    private ActuatorState state;
     private Room room;
 
     public Pump() {
