@@ -24,29 +24,18 @@ public class UserService implements IUserService {
     }
 
     public boolean createUser(String username, String rawPassword, String email, String phoneNumber) {
-        UserEntity userEntity = new UserEntity();
-        userEntity.setUsername(username);
-        userEntity.setPassword(passwordEncoder.encode(rawPassword));
-        userEntity.setRole("ADMIN");
-        userEntity.setEmail(email);
-        userEntity.setPhoneNumber(phoneNumber);
-        try {
-            repository.save(userEntity);
-            return true;
-        } catch (Exception e) {
-            System.out.println(e.getMessage());
-            return false;
-        }
-
+        return createUser(username, rawPassword, email, phoneNumber, null);
     }
 
     public boolean createUser(String username, String rawPassword, String email, String phoneNumber, String role) {
-        UserEntity userEntity = new UserEntity();
-        userEntity.setUsername(username);
-        userEntity.setPassword(passwordEncoder.encode(rawPassword));
-        userEntity.setRole(role);
-        userEntity.setEmail(email);
-        userEntity.setPhoneNumber(phoneNumber);
+        User user = new User();
+        user.setUsername(username);
+        user.setPassword(passwordEncoder.encode(rawPassword));
+        if (role == null) user.setRole("ADMIN");
+        else user.setRole(role);
+        user.setEmail(email);
+        user.setPhoneNumber(phoneNumber);
+        UserEntity userEntity = mapper.mapToUserEntity(user);
         try {
             repository.save(userEntity);
             return true;

@@ -8,4 +8,7 @@ import java.util.List;
 public interface IUserMapper {
     User mapToUser(UserEntity userEntity);
     List<User> mapToUserList(List<UserEntity> userEntities);
+    UserEntity mapToUserEntity(User user);
+    List<UserEntity> mapToUserEntityList(List<User> users);
+
 }

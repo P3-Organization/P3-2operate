@@ -31,4 +31,21 @@ public class UserMapper implements IUserMapper {
         }
         return users;
     }
+
+    public UserEntity mapToUserEntity(User user) {
+        UserEntity userEntity = new UserEntity();
+        userEntity.setUsername(user.getUsername());
+        userEntity.setPassword(user.getPassword());
+        userEntity.setRole(user.getRole());
+        userEntity.setEmail(user.getEmail());
+        userEntity.setPhoneNumber(user.getPhoneNumber());
+        return userEntity;
+    }
+    public List<UserEntity> mapToUserEntityList(List<User> users) {
+        List<UserEntity> userEntities = new ArrayList<>();
+        for (var user : users) {
+            userEntities.add(mapToUserEntity(user));
+        }
+        return userEntities;
+    }
 }

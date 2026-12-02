@@ -24,17 +24,23 @@ public class UserMapperTest {
     UserEntity entity1;
     UserEntity entity2;
     UserEntity entity3;
-    List<UserEntity> userEntities = new ArrayList<UserEntity>();
+    List<UserEntity> userEntitiesList = new ArrayList<UserEntity>();
+
+    User user1;
+    User user2;
+    User user3;
+    List<User> usersList = new ArrayList<>();
 
     @BeforeEach
     public void setup() {
+        // UserEntities
         entity1 = new UserEntity();
         entity1.setUsername("User1");
         entity1.setPassword(passwordEncoder.encode("Password1"));
         entity1.setRole("ADMIN");
         entity1.setEmail("user1@example.com");
         entity1.setPhoneNumber("11223344");
-        userEntities.add(entity1);
+        userEntitiesList.add(entity1);
 
         entity2 = new UserEntity();
         entity2.setUsername("User2");
@@ -42,7 +48,7 @@ public class UserMapperTest {
         entity2.setRole("ADMIN");
         entity2.setEmail("user2@example.com");
         entity2.setPhoneNumber("44332211");
-        userEntities.add(entity2);
+        userEntitiesList.add(entity2);
 
         entity3 = new UserEntity();
         entity3.setUsername("User3");
@@ -50,12 +56,37 @@ public class UserMapperTest {
         entity3.setRole("ADMIN");
         entity3.setEmail("user3@example.com");
         entity3.setPhoneNumber("87654321");
-        userEntities.add(entity3);
+        userEntitiesList.add(entity3);
+
+        // Users
+        user1 = new User();
+        user1.setUsername("User1");
+        user1.setPassword(passwordEncoder.encode("Password1"));
+        user1.setRole("ADMIN");
+        user1.setEmail("user1@example.com");
+        user1.setPhoneNumber("11223344");
+        usersList.add(user1);
+
+        user2 = new User();
+        user2.setUsername("User2");
+        user2.setPassword(passwordEncoder.encode("Password2"));
+        user2.setRole("ADMIN");
+        user2.setEmail("user2@example.com");
+        user2.setPhoneNumber("44332211");
+        usersList.add(user2);
+
+        user3 = new User();
+        user3.setUsername("User3");
+        user3.setPassword(passwordEncoder.encode("Password3"));
+        user3.setRole("ADMIN");
+        user3.setEmail("user3@example.com");
+        user3.setPhoneNumber("12345678");
+        usersList.add(user3);
     }
 
     @Test
     void testThatUserEntityIsMappedToUserCorrectly() {
-        List<User> users = userMapper.mapToUserList(userEntities);
+        List<User> users = userMapper.mapToUserList(userEntitiesList);
         assertThat(users).hasSize(3);
 
         // entity 1
@@ -82,5 +113,33 @@ public class UserMapperTest {
         assertThat(users.get(2).getPhoneNumber()).isEqualTo(entity3.getPhoneNumber());
         assertThat(users.get(2).getRole()).isEqualTo(entity3.getRole());
 
+    }
+
+    @Test
+    void testThatUserIsMappedToUserEntityCorrectly() {
+        List<UserEntity> userEntities = userMapper.mapToUserEntityList(usersList);
+        assertThat(userEntities).hasSize(3);
+
+        // User 1
+        assertThat(userEntities.getFirst().getId()).isEqualTo(user1.getId());
+        assertThat(userEntities.getFirst().getUsername()).isEqualTo(user1.getUsername());
+        assertThat(userEntities.getFirst().getPassword()).isEqualTo(user1.getPassword());
+        assertThat(userEntities.getFirst().getEmail()).isEqualTo(user1.getEmail());
+        assertThat(userEntities.getFirst().getPhoneNumber()).isEqualTo(user1.getPhoneNumber());
+        assertThat(userEntities.getFirst().getRole()).isEqualTo(user1.getRole());
+
+        assertThat(userEntities.get(1).getId()).isEqualTo(user2.getId());
+        assertThat(userEntities.get(1).getUsername()).isEqualTo(user2.getUsername());
+        assertThat(userEntities.get(1).getPassword()).isEqualTo(user2.getPassword());
+        assertThat(userEntities.get(1).getEmail()).isEqualTo(user2.getEmail());
+        assertThat(userEntities.get(1).getPhoneNumber()).isEqualTo(user2.getPhoneNumber());
+        assertThat(userEntities.get(1).getRole()).isEqualTo(user2.getRole());
+
+        assertThat(userEntities.get(2).getId()).isEqualTo(user3.getId());
+        assertThat(userEntities.get(2).getUsername()).isEqualTo(user3.getUsername());
+        assertThat(userEntities.get(2).getPassword()).isEqualTo(user3.getPassword());
+        assertThat(userEntities.get(2).getEmail()).isEqualTo(user3.getEmail());
+        assertThat(userEntities.get(2).getPhoneNumber()).isEqualTo(user3.getPhoneNumber());
+        assertThat(userEntities.get(2).getRole()).isEqualTo(user3.getRole());
     }
 }
