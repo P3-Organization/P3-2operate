@@ -27,5 +27,11 @@ target/
 hs_err_pid*
 replay_pid*
 
-#Enviorment variables
+# Node.js / TypeScript
+node_modules/
+dist/
+
+# Environment variables
 .env
+.env.*
+!.env.example
