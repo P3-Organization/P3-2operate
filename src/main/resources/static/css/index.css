@@ -30,6 +30,10 @@ h1 {
     box-sizing: border-box;
 }
 
+.home-tile {
+    color: #8f97a3
+}
+
 .home-panel h2 {
     margin: 0 0 30px;
     font-size: 28px;
@@ -47,6 +51,10 @@ h1 {
     text-decoration: none;
 }
 
+.home-rooms h2 {
+    color: #ffffff;
+}
+
 .red-dot {
     color: red;
 }
@@ -62,12 +70,15 @@ h1 {
 .notif-title {
     flex: 1;
     display: block;
-    background-color: #d4d7de;
-    border-radius: 20px;
-    padding: 20px 18px;
-    text-align: center;
-    font-size: 25px;
-    color: #000;
+    background-color: transparent;
+    border-radius: 0;
+    padding: 0;
+    margin: 0;
+    text-align: left;
+    font-size: 28px;
+    font-weight: bold;
+    line-height: 1.2;
+    color: #ffffff;;
     text-decoration: none;
 }
 
@@ -90,15 +101,24 @@ h1 {
 }
 
 .home-note {
-    background-color: #e4e7ec;
+    display: block;
+    background-color: #b4bac4;
     border-radius: 20px;
     padding: 20px 22px;
     margin-bottom: 18px;
     font-size: 22px;
-    color: #333;
+    color: #000;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.home-note:hover {
+    background-color: #7b8390;
 }
 
 .home-note-unseen {
+    background-color: #e4e7ec;
     font-weight: bold;
     color: #000;
 }
@@ -227,8 +247,8 @@ h1 {
     align-items: center;
     justify-content: center;
     text-align: center;
-    background-color: #8e95a2;
-    color: #000;
+    background-color: #8f97a3;
+    color: #000000;
     text-decoration: none;
     font-size: 18px;
 }

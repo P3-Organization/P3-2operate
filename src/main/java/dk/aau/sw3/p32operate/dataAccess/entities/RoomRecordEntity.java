@@ -55,4 +55,6 @@ public class RoomRecordEntity {
     public int hashCode() {
         return Objects.hashCode(id);
     }
+
+
 }

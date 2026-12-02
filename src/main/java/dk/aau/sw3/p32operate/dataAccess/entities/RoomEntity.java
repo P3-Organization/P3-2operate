@@ -21,11 +21,15 @@ public class RoomEntity {
     @Column(name = "room_id", nullable = false)
     private Integer roomId;
 
-    @Column(name = "room_name")
+    @Column(name = "room_name", unique = true, nullable = false)
     private String roomName;
 
     @OneToMany(mappedBy = "room")
+    @OrderBy("time DESC")
     private List<RoomRecordEntity> roomRecordings;
+
+    @OneToOne(mappedBy = "room")
+    private PumpEntity pump;
 
     @Override
     public boolean equals(Object o) {

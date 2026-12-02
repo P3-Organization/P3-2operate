@@ -3,7 +3,7 @@
     padding: 20px;
     max-width: 1100px;
     min-height: 500px;
-    margin: 0 auto;
+    margin: 60px auto 0;
 }
 
 .top-row {
@@ -13,23 +13,30 @@
 }
 
 .tab-button {
-    background-color: #d4d7de;
+    background-color: #8f97a3;
     border: none;
     border-radius: 20px;
     padding: 12px 20px;
     font-size: 16px;
     cursor: pointer;
     margin-right: 10px;
+    transition: background-color 0.2s;
+}
+
+.tab-button:hover {
+    background-color: #7b8390;
 }
 
 .active-tab {
-    background-color: #c4c8d0;
+    background-color: #5f6774;
+    color: #ffffff;
 }
 
 .red-dot {
     color: red;
     font-weight: bold;
 }
+
 .search-box {
     background-color: #d4d7de;
     border: none;
@@ -40,11 +47,17 @@
 }
 
 .note {
-    background-color: #c4c8d0;
+    background-color: #aeb4be;
     border-radius: 6px;
     padding: 20px;
     margin-bottom: 15px;
     font-size: 17px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.note:hover {
+    background-color: #939aa6;
 }
 
 .note-unseen {
@@ -61,8 +74,23 @@
     color: #777;
     display: none;
 }
+
 .container {
     min-height: 0;
     align-items: flex-start;
-    padding-top: 40px;
+    justify-content: flex-start;
+    padding-top: 0px;
+}
+
+.main-content,
+.main-content .container {
+    display: block;
+    text-align: left;
+}
+
+.main-content .container h1 {
+    text-align: left;
+    margin: 0;
+    padding: 0;
+    align-self: flex-start;
 }
