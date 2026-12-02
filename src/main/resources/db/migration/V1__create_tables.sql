@@ -42,7 +42,7 @@ CREATE TABLE actuators (
 
 CREATE TABLE pumps (
     id INT PRIMARY KEY NOT NULL,
-    room_id INT NOT NULL,
+    room_id INT NOT NULL UNIQUE,
     CONSTRAINT fk_pump_to_actuator_id
                   FOREIGN KEY (id)
                   REFERENCES actuators(id)

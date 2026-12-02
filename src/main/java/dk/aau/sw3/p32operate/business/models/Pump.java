@@ -33,6 +33,7 @@ public class Pump extends Actuator {
         System.out.println("STARTED USING PUMP");
     }
 
+    @Override
     public void stop(){
         setState(ActuatorState.IDLE);
         System.out.println("STOPPED USING PUMP");
