@@ -9,6 +9,11 @@ import dk.aau.sw3.p32operate.business.models.RoomRecord;
 import dk.aau.sw3.p32operate.dataAccess.entities.PumpEntity;
 import dk.aau.sw3.p32operate.dataAccess.entities.RoomEntity;
 import dk.aau.sw3.p32operate.dataAccess.entities.RoomRecordEntity;
+import dk.aau.sw3.p32operate.dataAccess.entities.StateRecordEntity;
+import dk.aau.sw3.p32operate.dataAccess.repositories.IRoomRecordRepository;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -18,27 +23,31 @@ import java.util.List;
 public class RoomMapper implements IRoomMapper {
     private final IRoomRecordMapper recordMapper;
     private final IActuatorMapper actuatorMapper;
+    private final IRoomRecordRepository roomRecordRepository;
 
-    public RoomMapper(IRoomRecordMapper roomRecordMapper, IActuatorMapper actuatorMapper){
+    public RoomMapper(IRoomRecordMapper roomRecordMapper, IActuatorMapper actuatorMapper, IRoomRecordRepository roomRecordRepository){
         recordMapper = roomRecordMapper;
         this.actuatorMapper = actuatorMapper;
+        this.roomRecordRepository = roomRecordRepository;
     }
 
     @Override
-    public Room mapFromEntityToRoom(RoomEntity roomEntity){
+    public Room mapFromEntityToRoom(RoomEntity roomEntity, List<RoomRecordEntity> roomRecordEntities, List<StateRecordEntity> stateRecordEntities){
         List<RoomRecord> records = new ArrayList<>();
         Room room = new Room();
-        for(RoomRecordEntity re : roomEntity.getRoomRecordings()){
-            records.add(recordMapper.mapFromEntityToRoomRecord(re, room));
+        if( roomRecordEntities != null && !roomRecordEntities.isEmpty()){
+            for(RoomRecordEntity roomRecordEntity : roomRecordEntities){
+                records.add(recordMapper.mapFromEntityToRoomRecord(roomRecordEntity, room));
+            }
         }
-        Pump pump = (Pump) actuatorMapper.mapEntityToActuator(roomEntity.getPump(), room);
+        Pump pump = (Pump) actuatorMapper.mapEntityToActuator(roomEntity.getPump(), room, stateRecordEntities);
         room.setPump(pump);
         room.setRecords(records);
         room.setRoomId(roomEntity.getRoomId());
         room.setRoomName(roomEntity.getRoomName());
 
         //I can simply take the first because they are ordered by hibernate
-        if(room.getRecords().size() > 0) {
+        if(!room.getRecords().isEmpty()) {
             RoomRecord latestRecord = room.getRecords().getFirst();
             room.setHoaHumidity(latestRecord.getHoaHumidity());
             room.setHumidity(latestRecord.getHumidity());
@@ -51,14 +60,9 @@ public class RoomMapper implements IRoomMapper {
 
     @Override
     public RoomEntity mapFromRoomToEntity(Room room) {
-        List<RoomRecordEntity> records = new ArrayList<>();
         RoomEntity roomEntity = new RoomEntity();
-        for(RoomRecord rc : room.getRecords()){
-            records.add(recordMapper.mapFromRoomRecordToEntity(rc, roomEntity));
-        }
         PumpEntity pump = (PumpEntity) actuatorMapper.mapActuatorToEntity(room.getPump(), roomEntity);
         roomEntity.setPump(pump);
-        roomEntity.setRoomRecordings(records);
         roomEntity.setRoomId(room.getRoomId());
         roomEntity.setRoomName(room.getRoomName());
 

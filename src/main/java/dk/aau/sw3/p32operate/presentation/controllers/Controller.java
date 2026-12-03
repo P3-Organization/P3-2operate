@@ -40,41 +40,29 @@ public class Controller {
 
     @GetMapping("/startBattery")
     public void message() {
-        ActuatorEntity actuatorEntity = actuatorRepository.findById(14).get();
-        Battery battery = (Battery) actuatorMapper.mapEntityToActuator(actuatorEntity);
-        batteryService.start(battery);
+        batteryService.start(14);
 
     }
     @GetMapping("/stopBattery")
     public void stop() {
-        ActuatorEntity actuatorEntity = actuatorRepository.findById(14).get();
-        Battery battery = (Battery) actuatorMapper.mapEntityToActuator(actuatorEntity);
-        batteryService.stop(battery);
+        batteryService.stop(14);
 
     }
     @GetMapping("/charge")
     public void charge() {
-        ActuatorEntity actuatorEntity = actuatorRepository.findById(14).get();
-        Battery battery = (Battery) actuatorMapper.mapEntityToActuator(actuatorEntity);
-        batteryService.startCharging(battery);
+        batteryService.startCharging(14);
     }
     @GetMapping("/stopCharge")
     public void stopCharge() {
-        ActuatorEntity actuatorEntity = actuatorRepository.findById(14).get();
-        Battery battery = (Battery) actuatorMapper.mapEntityToActuator(actuatorEntity);
-        batteryService.stopCharging(battery);
+        batteryService.stopCharging(14);
     }
 
     @GetMapping("/startPump")
     public void startPump() {
-        RoomEntity roomEntity = roomRepository.findByRoomId(1).get();
-        Room room = roomMapper.mapFromEntityToRoom(roomEntity);
-        roomService.startPump(room);
+        roomService.startPump("Fjordstue");
     }
     @GetMapping("/stopPump")
     public void stopPump() {
-        RoomEntity roomEntity = roomRepository.findByRoomId(1).get();
-        Room room = roomMapper.mapFromEntityToRoom(roomEntity);
-        roomService.stopPump(room);
+        roomService.stopPump("Fjordstue");
     }
 }

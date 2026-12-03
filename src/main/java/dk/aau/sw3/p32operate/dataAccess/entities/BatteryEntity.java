@@ -17,8 +17,4 @@ public class BatteryEntity extends ActuatorEntity{
 
     @Column(name = "capacity")
     private double capacity;
-
-    @OneToMany(mappedBy = "battery")
-    @OrderBy("time DESC")
-    private List<BatteryRecordEntity> batteryRecordEntities;
 }

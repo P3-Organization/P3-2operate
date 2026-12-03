@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
+import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -37,10 +38,12 @@ public class IRoomRecordRepositoryTests {
     private TestEntityManager entityManager;
 
     RoomEntity testRoom1;
+    RoomEntity testRoom2;
 
     RoomRecordEntity record1;
     RoomRecordEntity record2;
     RoomRecordEntity record3;
+    RoomRecordEntity record4;
 
     @BeforeEach
     public void setUp(){
@@ -48,6 +51,11 @@ public class IRoomRecordRepositoryTests {
         testRoom1.setRoomId(1);
         testRoom1.setRoomName("Test room 1");
         roomRepository.save(testRoom1);
+
+        testRoom2 = new RoomEntity();
+        testRoom2.setRoomId(2);
+        testRoom2.setRoomName("Test room 2");
+        roomRepository.save(testRoom2);
 
         record1 = new RoomRecordEntity();
         record1.setRoom(testRoom1);
@@ -79,6 +87,16 @@ public class IRoomRecordRepositoryTests {
         record3.setSignalTemperature(11.5);
         recordRepository.save(record3);
 
+        record4 = new RoomRecordEntity();
+        record4.setRoom(testRoom2);
+        record4.setTime(LocalDateTime.of(2024,11,10,2,0,0));
+        record4.setHumidity(10.1);
+        record4.setHoaHumidity(null);
+        record4.setTemperature(31.4);
+        record4.setHoaTemperature(12.1);
+        record4.setSignalTemperature(41.5);
+        recordRepository.save(record4);
+
     }
 
     @Test
@@ -91,7 +109,7 @@ public class IRoomRecordRepositoryTests {
     @Test
     void testThatAllInsertedRoomsCanBeFound(){
         List<RoomRecordEntity> entities = recordRepository.findAll();
-        assertThat(entities).hasSize(3);
+        assertThat(entities).hasSize(4);
         assertThat(entities).contains(record1, record2, record3);
     }
 
@@ -117,6 +135,12 @@ public class IRoomRecordRepositoryTests {
         assertThat(entity).isEmpty();
     }
 
+    @Test
+    void testThatRecordsFromRoomCanBeFound(){
+        List<RoomRecordEntity> entities = recordRepository.findByRoomRoomId(testRoom1.getRoomId(), Pageable.unpaged());
+        assertThat(entities.size()).isEqualTo(3);
+        assertThat(entities).contains(record1,record2,record3);
+    }
 
     @AfterEach
     public void tearDown(){

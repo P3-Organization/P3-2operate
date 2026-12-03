@@ -34,7 +34,6 @@ public class StateRecordMapperTests {
         actuatorEntity.setState(ActuatorState.IDLE);
         actuatorEntity.setId(1);
         actuatorEntity.setType(ActuatorType.BATTERY);
-        actuatorEntity.setStateRecords(new ArrayList<>());
         actuatorEntity.setCapacity(100);
 
         StateRecordEntity recordEntity = new StateRecordEntity();
@@ -44,7 +43,7 @@ public class StateRecordMapperTests {
         recordEntity.setNewState(ActuatorState.BATTERY_CHARGING);
         recordEntity.setTime(LocalDateTime.now());
 
-        Actuator actuator = actuatorMapper.mapEntityToActuator(actuatorEntity);
+        Actuator actuator = actuatorMapper.mapEntityToActuator(actuatorEntity, new ArrayList<>(), List.of(recordEntity));
 
         StateRecord stateRecord = stateRecordMapper.mapFromEntityToStateRecord(recordEntity,actuator);
         assertThat(stateRecord.getActuator()).isEqualTo(actuator);
@@ -60,7 +59,6 @@ public class StateRecordMapperTests {
         actuatorEntity.setState(ActuatorState.IDLE);
         actuatorEntity.setId(1);
         actuatorEntity.setType(ActuatorType.BATTERY);
-        actuatorEntity.setStateRecords(new ArrayList<>());
         actuatorEntity.setCapacity(100);
 
         StateRecordEntity recordEntity1 = new StateRecordEntity();
@@ -77,7 +75,7 @@ public class StateRecordMapperTests {
         recordEntity2.setNewState(ActuatorState.ACTIVE);
         recordEntity2.setTime(LocalDateTime.now());
 
-        Actuator actuator = actuatorMapper.mapEntityToActuator(actuatorEntity);
+        Actuator actuator = actuatorMapper.mapEntityToActuator(actuatorEntity, new ArrayList<>(), List.of(recordEntity1, recordEntity2));
 
         StateRecord stateRecord1 = stateRecordMapper.mapFromEntityToStateRecord(recordEntity1,actuator);
         StateRecord stateRecord2 = stateRecordMapper.mapFromEntityToStateRecord(recordEntity2,actuator);
@@ -116,7 +114,7 @@ public class StateRecordMapperTests {
         ActuatorEntity actuatorEntity = actuatorMapper.mapActuatorToEntity(actuator);
 
         StateRecordEntity stateRecordEntity1 = stateRecordMapper.mapFromStateRecordToEntity (stateRecord1,actuatorEntity);
-        StateRecordEntity stateRecordEntity12 = stateRecordMapper.mapFromStateRecordToEntity(stateRecord2,actuatorEntity);
+        StateRecordEntity stateRecordEntity2 = stateRecordMapper.mapFromStateRecordToEntity(stateRecord2,actuatorEntity);
 
         List<StateRecord> stateRecordList = new ArrayList<>();
         stateRecordList.add(stateRecord1);
@@ -124,7 +122,7 @@ public class StateRecordMapperTests {
 
         List<StateRecordEntity> stateRecords = stateRecordMapper.mapFromStateRecordListToEntityList(stateRecordList, actuatorEntity);
         assertThat(stateRecords).hasSize(2);
-        assertThat(stateRecords).contains(stateRecordEntity1,stateRecordEntity1);
+        assertThat(stateRecords).contains(stateRecordEntity1,stateRecordEntity2);
     }
 
     @Test

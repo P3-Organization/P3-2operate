@@ -53,11 +53,29 @@ public class ActuatorMapTests {
         List<BatteryRecordEntity> batteryRecordEntities = new ArrayList<>();
         batteryRecordEntities.add(batteryRecordEntity1);
         batteryRecordEntities.add(batteryRecordEntity2);
-        batteryEntity.setBatteryRecordEntities(batteryRecordEntities);
-        Battery battery = (Battery) actuatorMapper.mapEntityToActuator(batteryEntity);
+
+        StateRecordEntity stateRecordEntity1 = new StateRecordEntity();
+        stateRecordEntity1.setId(1);
+        stateRecordEntity1.setActuator(batteryEntity);
+        stateRecordEntity1.setPreviousState(ActuatorState.IDLE);
+        stateRecordEntity1.setNewState(ActuatorState.ACTIVE);
+
+        StateRecordEntity stateRecordEntity2 = new StateRecordEntity();
+        stateRecordEntity2.setId(2);
+        stateRecordEntity2.setActuator(batteryEntity);
+        stateRecordEntity2.setPreviousState(ActuatorState.ACTIVE);
+        stateRecordEntity2.setNewState(ActuatorState.IDLE);
+
+        List<StateRecordEntity> stateRecordEntities = new ArrayList<>();
+        stateRecordEntities.add(stateRecordEntity1);
+        stateRecordEntities.add(stateRecordEntity2);
+
+        Battery battery = (Battery) actuatorMapper.mapEntityToActuator(batteryEntity, batteryRecordEntities, stateRecordEntities);
 
         BatteryRecord batteryRecord1 = batteryRecordMapper.mapFromEntityToBatteryRecord(batteryRecordEntity1, battery);
         BatteryRecord batteryRecord2 = batteryRecordMapper.mapFromEntityToBatteryRecord(batteryRecordEntity2, battery);
+        StateRecord stateRecord1 = stateRecordMapper.mapFromEntityToStateRecord(stateRecordEntity1, battery);
+        StateRecord stateRecord2 = stateRecordMapper.mapFromEntityToStateRecord(stateRecordEntity2, battery);
 
         assertThat(battery.getCapacity()).isEqualTo(batteryEntity.getCapacity());
         assertThat(battery.getState()).isEqualTo(batteryEntity.getState());
@@ -65,6 +83,9 @@ public class ActuatorMapTests {
         assertThat(battery.getBatteryRecords()).hasSize(2);
         assertThat(battery.getBatteryRecords()).contains(batteryRecord1, batteryRecord2);
         assertThat(battery.getLevel()).isEqualTo(batteryRecord1.getLevel());
+
+        assertThat(battery.getStateRecords()).hasSize(2);
+        assertThat(battery.getStateRecords()).contains(stateRecord1, stateRecord2);
     }
 
     @Test
@@ -111,10 +132,5 @@ public class ActuatorMapTests {
 
         assertThat(battery.getCapacity()).isEqualTo(batteryEntity.getCapacity());
         assertThat(battery.getState()).isEqualTo(batteryEntity.getState());
-        assertThat(batteryEntity.getStateRecords()).hasSize(1);
-        assertThat(batteryEntity.getStateRecords()).contains(stateRecordEntity);
-
-        assertThat(batteryEntity.getBatteryRecordEntities()).hasSize(2);
-        assertThat(batteryEntity.getBatteryRecordEntities()).contains(batteryRecordEntity1, batteryRecordEntity2);
     }
 }
