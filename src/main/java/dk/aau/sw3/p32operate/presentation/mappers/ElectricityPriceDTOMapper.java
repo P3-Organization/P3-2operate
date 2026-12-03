@@ -5,9 +5,11 @@ import dk.aau.sw3.p32operate.presentation.dto.ElectricityPriceDTO;
 import dk.aau.sw3.p32operate.presentation.dto.PriceEntryDTO;
 import dk.aau.sw3.p32operate.presentation.mappers.interfaces.IElectricityPriceDTOMapper;
 import dk.aau.sw3.p32operate.presentation.mappers.interfaces.IPriceEntryDTOMapper;
+import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 
+@Component
 public class ElectricityPriceDTOMapper implements IElectricityPriceDTOMapper {
 
     private final IPriceEntryDTOMapper priceEntryDTOMapper;

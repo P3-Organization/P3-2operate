@@ -113,7 +113,7 @@
                         </div>
                         <div class="quick-value">
                             <span>XX</span>
-                            <small>El (kWh)</small>
+                            <small>Fugtighed</small>
                         </div>
                     </div>
                 </div>
@@ -122,7 +122,9 @@
     </div>
 </main>
 
-<script>
+
+
+<script th:inline="javascript">
     let btn = document.querySelector('#btn');
     let sidebar = document.querySelector('.sidebar');
 
@@ -138,6 +140,14 @@
         elforbrug:  { label: "EL forbrug", unit: "kWh" },
         elpris:     { label: "EL pris",    unit: "kr/kWh" }
     };
+
+    const widgetData = {
+        batteri: "N/A",
+        fugtighed: "N/A",
+        temperatur: "N/A",
+        elforbrug: /*[[${consumptionInKwh}]]*/ "N/A",
+        elpris: /*[[${currentHourPriceDKK}]]*/ "N/A"
+    }
 
     const storageKey = "homeWidgetTiles";
     let selected = JSON.parse(localStorage.getItem(storageKey) || "null") || ["batteri", "fugtighed", "temperatur", "elforbrug", "elpris"];
@@ -156,9 +166,12 @@
             tile.className = "widget-tile";
             tile.innerHTML =
                 '<button class="tile-remove" title="Fjern">&times;</button>' +
-                '<strong></strong><div class="tile-value">XX</div><span class="tile-unit"></span>';
+                '<strong></strong><div class="tile-value"></div><span class="tile-unit"></span>';
             tile.querySelector("strong").textContent = t.label;
             tile.querySelector(".tile-unit").textContent = t.unit;
+
+            tile.querySelector(".tile-value").textContent = widgetData[key] ?? "XX";
+
             tile.querySelector(".tile-remove").addEventListener("click", () => {
                 selected.splice(index, 1);
                 saveSelected();
