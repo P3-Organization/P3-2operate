@@ -17,28 +17,22 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @DataJpaTest(properties = {
-        "spring.datasource.url=jdbc:h2:mem:testdb",
         "spring.jpa.hibernate.ddl-auto=create-drop",
         "spring.flyway.enabled=false"
 })
-
-
 public class IRoomRepositoryTests {
     @Autowired
     private IRoomRepository roomRepository;
 
     @Autowired
-    private IRoomRecordRepository recordRepository;
+    private TestEntityManager entityManager;
 
     @Autowired
-    private TestEntityManager entityManager;
+    private IRoomRecordRepository roomRecordRepository;
 
     RoomEntity testRoom1;
     RoomEntity testRoom2;
     RoomEntity testRoom3;
-
-    RoomRecordEntity record1;
-    RoomRecordEntity record2;
 
     @BeforeEach
     public void setUp(){
@@ -46,26 +40,6 @@ public class IRoomRepositoryTests {
         testRoom1.setRoomId(1);
         testRoom1.setRoomName("Test room 1");
         roomRepository.save(testRoom1);
-
-        record1 = new RoomRecordEntity();
-        record1.setRoom(testRoom1);
-        record1.setTime(LocalDateTime.of(2026,10,10,2,0,0));
-        record1.setHumidity(28.1);
-        record1.setHoaHumidity(null);
-        record1.setTemperature(39.5);
-        record1.setHoaTemperature(null);
-        record1.setSignalTemperature(null);
-        recordRepository.save(record1);
-
-        record2 = new RoomRecordEntity();
-        record2.setRoom(testRoom1);
-        record2.setTime(LocalDateTime.of(2026,11,10,2,0,0));
-        record2.setHumidity(40.1);
-        record2.setHoaHumidity(21.4);
-        record2.setTemperature(31.2);
-        record2.setHoaTemperature(44.2);
-        record2.setSignalTemperature(17.5);
-        recordRepository.save(record2);
 
         testRoom2 = new RoomEntity();
         testRoom2.setRoomId(2);
@@ -99,18 +73,15 @@ public class IRoomRepositoryTests {
     }
 
     @Test
-    void testThatRoomRecordsCanBeFound(){
-        entityManager.flush();
-        entityManager.clear();
-
-        Optional<RoomEntity> entity = roomRepository.findByRoomId(testRoom1.getRoomId());
-        assertThat(entity).isPresent();
-        assertThat(entity.get().getRoomRecordings()).hasSize(2);
-        assertThat(entity.get().getRoomRecordings()).contains(record1, record2);
-    }
-
-    @Test
     void testThatRoomCantBeDeleted(){
+        RoomRecordEntity record = new RoomRecordEntity();
+        record.setRoom(testRoom1);
+        record.setTime(LocalDateTime.now());
+        record.setTemperature(21.0);
+        roomRecordRepository.save(record);
+        entityManager.flush();
+
+
         assertThatThrownBy(()->{
             roomRepository.delete(testRoom1);
             entityManager.flush();

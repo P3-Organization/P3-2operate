@@ -23,7 +23,7 @@ public class StateRecordEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "actuator_id", nullable = false)
     private ActuatorEntity actuator;
 

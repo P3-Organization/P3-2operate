@@ -1,6 +1,7 @@
 package dk.aau.sw3.p32operate.dataAccess.repositories;
 
 import dk.aau.sw3.p32operate.dataAccess.entities.RoomRecordEntity;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.repository.Repository;
 
 import java.util.List;
@@ -10,6 +11,8 @@ public interface IRoomRecordRepository extends Repository<RoomRecordEntity, Inte
     Optional<RoomRecordEntity> findById(Integer id);
 
     List<RoomRecordEntity> findAll();
+
+    List<RoomRecordEntity> findByRoomRoomId(int actuatorId, Pageable pageable);
 
     void save(RoomRecordEntity e);
 

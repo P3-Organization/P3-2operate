@@ -16,19 +16,17 @@ app.get("/health", (req, res) => {
 // Start pump
 app.post("/pumps/:id/start", (req, res) => {
     const id = Number(req.params.id);
-
     if (!Number.isInteger(id) || id <= 0) {
         return res.status(400).json({
             message: "Invalid actuator ID"
         });
     }
-
     if (!startPump(id)) {
         return res.status(404).json({
             message: "Pump not found"
         });
     }
-
+    console.log("Test");
     res.status(200).json({
         message: "Pump started"
     });

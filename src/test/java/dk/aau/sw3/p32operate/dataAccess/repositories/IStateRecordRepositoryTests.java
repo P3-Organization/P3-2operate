@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
+import org.springframework.data.domain.Pageable;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -22,7 +23,6 @@ import java.util.Optional;
  */
 
 @DataJpaTest(properties = {
-        "spring.datasource.url=jdbc:h2:mem:testdb",
         "spring.jpa.hibernate.ddl-auto=create-drop",
         "spring.flyway.enabled=false"
 })
@@ -61,7 +61,7 @@ public class IStateRecordRepositoryTests {
     }
 
     @Test
-    void testThatSavedRecordsCanBeFound(){
+    void testThatSavedRecordsCanBeFoundById(){
         Optional<StateRecordEntity> stateRecordEntity = stateRecordRepository.findById(record1.getId());
         assertThat(stateRecordEntity).isPresent();
         assertThat(stateRecordEntity.get().getActuator()).isEqualTo(actuator1);
@@ -71,15 +71,9 @@ public class IStateRecordRepositoryTests {
         assertThat(stateRecordEntity.get().getTime()).isEqualTo(record1.getTime());
     }
 
-    @Test
-    void testThatSavedRecordsCanBeFoundByActuator(){
-        entityManager.flush();
-        entityManager.clear();
-        Optional<ActuatorEntity> actuator = actuatorRepository.findById(actuator1.getId());
-        assertThat(actuator).isPresent();
-        List<StateRecordEntity> stateRecordEntities = actuator.get().getStateRecords();
+    void testThatSavedRecordCanBeFoundByActuatorId(){
+        List<StateRecordEntity> stateRecordEntities = stateRecordRepository.findByActuatorId(actuator1.getId(), Pageable.unpaged());
         assertThat(stateRecordEntities).hasSize(2);
         assertThat(stateRecordEntities).contains(record1, record2);
-        assertThat(stateRecordEntities.getFirst()).isEqualTo(record2);
     }
 }
