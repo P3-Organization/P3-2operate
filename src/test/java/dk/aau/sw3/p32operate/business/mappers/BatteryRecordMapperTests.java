@@ -83,7 +83,6 @@ public class BatteryRecordMapperTests {
         BatteryEntity batteryEntity = new BatteryEntity();
         batteryEntity.setType(ActuatorType.BATTERY);
         batteryEntity.setCapacity(100);
-        batteryEntity.setStateRecords(new ArrayList<>());
         batteryEntity.setState(ActuatorState.IDLE);
         batteryEntity.setId(1);
 
@@ -106,7 +105,6 @@ public class BatteryRecordMapperTests {
         BatteryEntity batteryEntity = new BatteryEntity();
         batteryEntity.setType(ActuatorType.BATTERY);
         batteryEntity.setCapacity(100);
-        batteryEntity.setStateRecords(new ArrayList<>());
         batteryEntity.setState(ActuatorState.IDLE);
         batteryEntity.setId(1);
 
@@ -131,6 +129,6 @@ public class BatteryRecordMapperTests {
 
         List<BatteryRecordEntity> batteryRecordEntities = batteryRecordMapper.mapFromMultipleBatteryRecordsToEntities(batteryRecords, batteryEntity);
         assertThat(batteryRecordEntities).hasSize(2);
-        assertThat(batteryRecordEntities).contains(batteryRecordEntity1, batteryRecordEntity1);
+        assertThat(batteryRecordEntities).contains(batteryRecordEntity1, batteryRecordEntity2);
     }
 }

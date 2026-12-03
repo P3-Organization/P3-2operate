@@ -1,9 +1,6 @@
 package dk.aau.sw3.p32operate.presentation;
 
-import dk.aau.sw3.p32operate.business.exceptions.ActuatorNotFoundException;
-import dk.aau.sw3.p32operate.business.exceptions.InvalidActuatorStateException;
-import dk.aau.sw3.p32operate.business.exceptions.InvalidActuatorTypeException;
-import dk.aau.sw3.p32operate.business.exceptions.RoomNotFoundException;
+import dk.aau.sw3.p32operate.business.exceptions.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -30,5 +27,10 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(RoomNotFoundException.class)
     public ResponseEntity<String> handleRoomNotFound(RoomNotFoundException e) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+    }
+
+    @ExceptionHandler(ActuatorCantStart.class)
+    public ResponseEntity<String> handleActuatorCantStart(ActuatorCantStart e) {
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
     }
 }

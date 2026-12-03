@@ -6,6 +6,9 @@ public interface IRoomService {
     Room findRoom(String roomName);
     Room findRoom(int id);
 
+    Room findCustomOptionsRoom(String roomName, int roomRecordsCount, int stateRecordsCount);
+    Room findCustomOptionsRoom(int id, int roomRecordsCount, int stateRecordsCount);
+
     void startPump(String roomName);
     void startPump(Room room);
 

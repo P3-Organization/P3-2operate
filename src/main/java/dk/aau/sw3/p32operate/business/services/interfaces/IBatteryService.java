@@ -3,7 +3,8 @@ package dk.aau.sw3.p32operate.business.services.interfaces;
 import dk.aau.sw3.p32operate.business.models.Battery;
 
 public interface IBatteryService {
-    Battery getBattery(int id);
+    Battery findBattery(int id);
+    Battery findCustomPropertyBattery(int id, int batteryRecordsCount, int stateRecordsCount);
 
     void start(Battery battery);
     void start(int id);
