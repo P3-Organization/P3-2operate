@@ -1,6 +1,7 @@
 package dk.aau.sw3.p32operate.presentation.controllers;
 
 import dk.aau.sw3.p32operate.business.models.Battery;
+import dk.aau.sw3.p32operate.business.models.Room;
 import dk.aau.sw3.p32operate.business.services.interfaces.IBatteryService;
 import dk.aau.sw3.p32operate.business.services.interfaces.IConsumptionService;
 import dk.aau.sw3.p32operate.business.services.interfaces.IElectricityService;
@@ -50,7 +51,20 @@ public class HomeController {
     @GetMapping("/")
     public String index(Model model) {
         // get room data (Wait for Mikkel)
-        
+        var allRooms = roomService.findAllRooms();
+        double tempSum = 0.0;
+        double humiditySum = 0.0;
+
+        for (var room : allRooms) {
+            Room r = roomService.findCustomOptionsRoom(room.getRoomId(), 1, 1);
+            tempSum += r.getTemperature();
+            humiditySum += r.getHumidity();
+        }
+        String averageTemp = DoubleFormatter.formatToTwoDecimals(tempSum / allRooms.size());
+        String averageHumidity = DoubleFormatter.formatToTwoDecimals(humiditySum / allRooms.size());
+
+        model.addAttribute("averageTemperature", averageTemp);
+        model.addAttribute("averageHumidity", averageHumidity);
 
         // get electricity price
         ElectricityPriceDTO electricityPriceDTO = electricityPriceDTOMapper.mapToElectricityPriceDTO(electricityService.getElectricityPricesFromDate(LocalDate.now()));
@@ -59,8 +73,8 @@ public class HomeController {
 
 
         if (currentPriceDTO.isPresent()) {
-            String formattedBatteryLevel = DoubleFormatter.formatToTwoDecimals(currentPriceDTO.get().dkkPerKwh());
-            model.addAttribute("currentHourPriceDKK", formattedBatteryLevel);
+            String formattedElectricityPrice = DoubleFormatter.formatToTwoDecimals(currentPriceDTO.get().dkkPerKwh());
+            model.addAttribute("currentHourPriceDKK", formattedElectricityPrice);
         }
         else
             model.addAttribute("currentHourPriceDKK", "N/A");
@@ -70,10 +84,12 @@ public class HomeController {
         Battery battery = batteryService.findCustomPropertyBattery(14, 1, 1);
         double batteryLevel = battery.getLevel();
 
+        String formattedBatteryLevel = DoubleFormatter.formatToTwoDecimals(batteryLevel);
 
         model.addAttribute("batteryLevel", batteryLevel);
-        // get electricity consumption
 
+
+        // get latest electricity consumption
         List<ConsumptionDTO> consumptionDTOs = consumptionDTOMapper.mapToDTOList(consumptionService.getAll());
         ConsumptionDTO latestConsumptionDTO = consumptionDTOs.getLast();
 

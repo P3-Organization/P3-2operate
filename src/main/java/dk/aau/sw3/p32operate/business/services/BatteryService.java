@@ -218,4 +218,18 @@ public class BatteryService implements IBatteryService {
             throw new ActuatorCantStart(battery.getId());
         }).toBodilessEntity();
     }
+
+    @Override
+    @Transactional
+    public void transitionFromChargingToDischarging(int id) {
+        stopCharging(id);
+        start(id);
+    }
+
+    @Override
+    @Transactional
+    public void transitionFromDischargingToCharging(int id) {
+        stop(id);
+        startCharging(id);
+    }
 }

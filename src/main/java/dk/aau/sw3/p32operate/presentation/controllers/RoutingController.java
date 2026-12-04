@@ -7,10 +7,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 public class RoutingController {
 
 
-
-    @GetMapping("/battery")
-    public String battery() { return "battery"; }
-
     @GetMapping("/notifications")
     public String notifications() { return "notifications"; }
 
