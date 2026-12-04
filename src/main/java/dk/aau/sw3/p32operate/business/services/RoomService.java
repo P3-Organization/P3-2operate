@@ -28,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestClient;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -98,6 +99,16 @@ public class RoomService implements IRoomService {
     @Transactional
     public void stopPump(String roomName) {
         stopPump(this.findRoom(roomName));
+    }
+
+    @Override
+    public List<Room> findAllRooms() {
+        List<Room> rooms = new ArrayList<>();
+        List<RoomEntity> roomEntities = roomRepository.findAll();
+        for(RoomEntity re : roomEntities){
+            rooms.add(roomMapper.mapFromEntityToRoom(re, new ArrayList<>(), new ArrayList<>()));
+        }
+        return rooms;
     }
 
     @Override

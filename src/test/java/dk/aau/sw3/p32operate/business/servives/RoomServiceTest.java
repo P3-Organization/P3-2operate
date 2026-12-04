@@ -61,8 +61,9 @@ public class RoomServiceTest {
     private RestClient actuatorClient;
 
     private PumpEntity pumpEntity;
+    private PumpEntity pumpEntity2;
     private RoomEntity roomEntity;
-
+    private RoomEntity roomEntity2;
 
     private RoomRecordEntity recordEntity1;
     private RoomRecordEntity recordEntity2;
@@ -76,11 +77,22 @@ public class RoomServiceTest {
         roomEntity.setRoomName("Test");
         roomRepository.save(roomEntity);
 
+        roomEntity2 = new RoomEntity();
+        roomEntity2.setRoomId(2);
+        roomEntity2.setRoomName("Test 2");
+        roomRepository.save(roomEntity2);
+
         pumpEntity = new PumpEntity();
         pumpEntity.setState(ActuatorState.IDLE);
         pumpEntity.setType(ActuatorType.PUMP);
         pumpEntity.setRoom(roomEntity);
         actuatorRepository.save(pumpEntity);
+
+        pumpEntity2 = new PumpEntity();
+        pumpEntity2.setState(ActuatorState.IDLE);
+        pumpEntity2.setType(ActuatorType.PUMP);
+        pumpEntity2.setRoom(roomEntity2);
+        actuatorRepository.save(pumpEntity2);
 
         recordEntity1 = new RoomRecordEntity();
         recordEntity1.setRoom(roomEntity);
@@ -425,5 +437,16 @@ public class RoomServiceTest {
         assertThat(room.getRecords().getFirst().getTime())
                 .isEqualTo(LocalDateTime.of(2026, 11, 11, 11, 0, 0));
         assertThat(room.getPump().getStateRecords()).isNullOrEmpty();
+    }
+
+    @Test
+    void testThatAllRoomsCanBeFound(){
+        entityManager.flush();
+        entityManager.clear();
+        List<Room> rooms = roomService.findAllRooms();
+        assertThat(rooms).hasSize(2);
+        assertThat(rooms)
+                .extracting(Room::getRoomId)
+                .containsExactlyInAnyOrder(1, 2);
     }
 }
