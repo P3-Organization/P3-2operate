@@ -1,5 +1,6 @@
 package dk.aau.sw3.p32operate.presentation.controllers;
 
+import dk.aau.sw3.p32operate.business.models.Battery;
 import dk.aau.sw3.p32operate.business.services.interfaces.IBatteryService;
 import dk.aau.sw3.p32operate.business.services.interfaces.IConsumptionService;
 import dk.aau.sw3.p32operate.business.services.interfaces.IElectricityService;
@@ -7,6 +8,7 @@ import dk.aau.sw3.p32operate.business.services.interfaces.IRoomService;
 import dk.aau.sw3.p32operate.presentation.dto.ConsumptionDTO;
 import dk.aau.sw3.p32operate.presentation.dto.ElectricityPriceDTO;
 import dk.aau.sw3.p32operate.presentation.dto.PriceEntryDTO;
+import dk.aau.sw3.p32operate.presentation.helpers.DoubleFormatter;
 import dk.aau.sw3.p32operate.presentation.mappers.interfaces.IConsumptionDTOMapper;
 import dk.aau.sw3.p32operate.presentation.mappers.interfaces.IElectricityPriceDTOMapper;
 import org.springframework.stereotype.Controller;
@@ -48,25 +50,35 @@ public class HomeController {
     @GetMapping("/")
     public String index(Model model) {
         // get room data (Wait for Mikkel)
+        
 
         // get electricity price
         ElectricityPriceDTO electricityPriceDTO = electricityPriceDTOMapper.mapToElectricityPriceDTO(electricityService.getElectricityPricesFromDate(LocalDate.now()));
         Optional<PriceEntryDTO> currentPriceDTO = getCurrentHourPrice(electricityPriceDTO);
 
-        if (currentPriceDTO.isPresent())
-            model.addAttribute("currentHourPriceDKK", currentPriceDTO.get().dkkPerKwh());
+
+
+        if (currentPriceDTO.isPresent()) {
+            String formattedBatteryLevel = DoubleFormatter.formatToTwoDecimals(currentPriceDTO.get().dkkPerKwh());
+            model.addAttribute("currentHourPriceDKK", formattedBatteryLevel);
+        }
         else
-            model.addAttribute("currentHourPriceDKK", "TEST");
+            model.addAttribute("currentHourPriceDKK", "N/A");
 
 
         // get battery level
+        Battery battery = batteryService.findCustomPropertyBattery(14, 1, 1);
+        double batteryLevel = battery.getLevel();
+
+
+        model.addAttribute("batteryLevel", batteryLevel);
         // get electricity consumption
 
         List<ConsumptionDTO> consumptionDTOs = consumptionDTOMapper.mapToDTOList(consumptionService.getAll());
         ConsumptionDTO latestConsumptionDTO = consumptionDTOs.getLast();
 
-
-        model.addAttribute("consumptionInKwh", latestConsumptionDTO.kwh());
+        String formattedConsumption = DoubleFormatter.formatToTwoDecimals(latestConsumptionDTO.kwh());
+        model.addAttribute("consumptionInKwh", formattedConsumption);
         // get notifications for current user
 
         return "index";
