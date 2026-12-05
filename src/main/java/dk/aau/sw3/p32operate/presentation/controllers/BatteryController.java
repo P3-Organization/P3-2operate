@@ -28,8 +28,11 @@ public class BatteryController {
         String batteryCapacityFormatted = DoubleFormatter.formatToTwoDecimals(batteryCapacity);
         String batteryPercentageFormatted = DoubleFormatter.formatToZeroDecimals(batteryPercentage);
 
+        String batteryState = battery.getState().toString();
+
         model.addAttribute("batteryCapacity", batteryCapacityFormatted);
         model.addAttribute("batteryPercentage", batteryPercentageFormatted);
+        model.addAttribute("batteryState", batteryState);
 
         return "battery";
     }
@@ -37,14 +40,12 @@ public class BatteryController {
     @GetMapping("/startBattery")
     @ResponseBody
     public void message() {
-        System.out.println("HELLO");
         batteryService.start(14);
     }
     @GetMapping("/stopBattery")
     @ResponseBody
     public void stop() {
         batteryService.stop(14);
-
     }
     @GetMapping("/charge")
     @ResponseBody

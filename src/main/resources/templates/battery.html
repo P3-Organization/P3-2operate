@@ -103,6 +103,11 @@
         sidebar.classList.toggle('active');
     };
 
+    let state = "[[${batteryState}]]"
+    console.log(state);
+
+
+
     let dischargeToggle = document.getElementById("startDischargeBattery");
     let chargeToggle = document.getElementById("startChargeBattery");
 
@@ -128,7 +133,6 @@
                 console.log("Something went wrong when changing the battery's charging state");
             }
         }
-
     }
 
     async function toggleDischargeFunction() {
@@ -149,7 +153,12 @@
         if (!response.ok) {
             console.log("Something went wrong when changing the battery's discharging state");
         }
+    }
 
+    if (state === "BATTERY_CHARGING") {
+        chargeToggle.checked = true;
+    } else if (state === "ACTIVE") {
+        dischargeToggle.checked = true;
     }
 
 
