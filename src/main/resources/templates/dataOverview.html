@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="/css/navigationbar.css">
     <link rel="stylesheet" href="/css/design.css">
     <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
-    <title>Room data overview</title>
+    <title th:text="${roomName}"></title>
 </head>
 <body>
     <nav class="Navigationbar">
@@ -62,28 +62,28 @@
                 <i id="info_icon" class="bx bx-info-circle">
                     <span class="info_text">Info Tekst</span>
                 </i>
-                <p class="number">XX</p>
+                <p class="number" th:text="${humidity}"></p>
                 <p class="name">Fugt Måling</p>
             </div>
             <div id="HOAHumidity">
                 <i class="bx bx-info-circle">
                     <span class="info_text">Info Tekst</span>
                 </i>
-                <p class="number">XX</p>
+                <p class="number" th:text="${hoaHumidity}"></p>
                 <p class="name">HOA Fugt</p>
             </div>
             <div id="Temperature">
                 <i class="bx bx-info-circle">
                     <span class="info_text">Info Tekst</span>
                 </i>
-                <p class="number">XX</p>
+                <p class="number" th:text="${temperature}">XX</p>
                 <p class="name">Temperatur Måling</p>
             </div>
             <div id="HOATemperature">
                 <i class="bx bx-info-circle">
                     <span class="info_text">Info Tekst</span>
                 </i>
-                <p class="number">XX</p>
+                <p class="number" th:text="${hoaTemperature}">>XX</p>
                 <p class="name">HOA Temperatur</p>
             </div>
             <div id="SignalTemperature">

@@ -10,9 +10,6 @@ public class RoutingController {
     @GetMapping("/notifications")
     public String notifications() { return "notifications"; }
 
-    @GetMapping("/roomOverview")
-    public String roomOverview() { return "roomOverview"; }
-
     @GetMapping("/login")
     public String login() { return "login"; }
 

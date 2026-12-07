@@ -49,10 +49,23 @@ public class RoomMapper implements IRoomMapper {
         //I can simply take the first because they are ordered by hibernate
         if(!room.getRecords().isEmpty()) {
             RoomRecord latestRecord = room.getRecords().getFirst();
-            room.setHoaHumidity(latestRecord.getHoaHumidity());
+            if (latestRecord.getHoaHumidity() != null) {
+                room.setHoaHumidity(latestRecord.getHoaHumidity());
+            } else {
+                room.setHoaHumidity(0.0);
+            }
             room.setHumidity(latestRecord.getHumidity());
+            if (latestRecord.getHoaTemperature() != null) {
+                room.setHoaTemperature(latestRecord.getHoaTemperature());
+            } else {
+                room.setHoaTemperature(0.0);
+            }
             room.setTemperature(latestRecord.getTemperature());
-            room.setHoaTemperature(latestRecord.getHoaTemperature());
+        }else {
+            room.setHoaHumidity(0.0);
+            room.setHumidity(0.0);
+            room.setTemperature(0.0);
+            room.setHoaTemperature(0.0);
         }
 
         return room;
