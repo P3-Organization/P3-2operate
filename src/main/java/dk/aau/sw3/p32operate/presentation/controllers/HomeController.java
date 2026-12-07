@@ -50,18 +50,9 @@ public class HomeController {
 
     @GetMapping("/")
     public String index(Model model) {
-        // get room data (Wait for Mikkel)
-        var allRooms = roomService.findAllRooms();
-        double tempSum = 0.0;
-        double humiditySum = 0.0;
-
-        for (var room : allRooms) {
-            Room r = roomService.findCustomOptionsRoom(room.getRoomId(), 1, 1);
-            tempSum += r.getTemperature();
-            humiditySum += r.getHumidity();
-        }
-        String averageTemp = DoubleFormatter.formatToTwoDecimals(tempSum / allRooms.size());
-        String averageHumidity = DoubleFormatter.formatToTwoDecimals(humiditySum / allRooms.size());
+        // get room data
+        String averageTemp = getAverageTemperature();
+        String averageHumidity = getAverageHumidity();
 
         model.addAttribute("averageTemperature", averageTemp);
         model.addAttribute("averageHumidity", averageHumidity);
@@ -70,23 +61,18 @@ public class HomeController {
         ElectricityPriceDTO electricityPriceDTO = electricityPriceDTOMapper.mapToElectricityPriceDTO(electricityService.getElectricityPricesFromDate(LocalDate.now()));
         Optional<PriceEntryDTO> currentPriceDTO = getCurrentHourPrice(electricityPriceDTO);
 
-
-
         if (currentPriceDTO.isPresent()) {
             String formattedElectricityPrice = DoubleFormatter.formatToTwoDecimals(currentPriceDTO.get().dkkPerKwh());
             model.addAttribute("currentHourPriceDKK", formattedElectricityPrice);
         }
-        else
+        else {
             model.addAttribute("currentHourPriceDKK", "N/A");
-
-
+        }
         // get battery level
-        Battery battery = batteryService.findCustomPropertyBattery(14, 1, 1);
-        double batteryLevel = battery.getLevel();
-
+        double batteryLevel = batteryService.findCustomPropertyBattery(14, 1, 1).getLevel();
         String formattedBatteryLevel = DoubleFormatter.formatToTwoDecimals(batteryLevel);
 
-        model.addAttribute("batteryLevel", batteryLevel);
+        model.addAttribute("batteryLevel", formattedBatteryLevel);
 
 
         // get latest electricity consumption
@@ -103,15 +89,34 @@ public class HomeController {
 
     public Optional<PriceEntryDTO> getCurrentHourPrice(ElectricityPriceDTO electricityPriceDTO) {
         OffsetDateTime now = OffsetDateTime.now();
-        Optional<PriceEntryDTO> currentDTO = electricityPriceDTO.priceEntries().stream()
+        return electricityPriceDTO.priceEntries().stream()
                 .filter(dto ->
                         !now.isAfter(dto.timeStart()) &&
                         now.isBefore(dto.timeEnd())
                 )
                 .findFirst();
-        return currentDTO;
     }
 
+    String getAverageTemperature() {
+        var allRooms = roomService.findAllRooms();
+        double tempSum = 0.0;
 
+        for (var room : allRooms) {
+            Room r = roomService.findCustomOptionsRoom(room.getRoomId(), 1, 1);
+            tempSum += r.getTemperature();
+        }
+        return DoubleFormatter.formatToTwoDecimals(tempSum / allRooms.size());
+    }
+
+    String getAverageHumidity() {
+        var allRooms = roomService.findAllRooms();
+        double humiditySum = 0.0;
+
+        for (var room : allRooms) {
+            Room r = roomService.findCustomOptionsRoom(room.getRoomId(), 1, 1);
+            humiditySum += r.getHumidity();
+        }
+        return DoubleFormatter.formatToTwoDecimals(humiditySum / allRooms.size());
+    }
 
 }
