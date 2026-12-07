@@ -1,0 +1,25 @@
+package dk.aau.sw3.p32operate.business.models;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+import java.time.LocalDateTime;
+
+@AllArgsConstructor
+@NoArgsConstructor
+@Getter
+public class Notification {
+
+    private Integer id;
+
+    private Room room;
+
+    private String title;
+
+    private String message;
+
+    private NotificationType type;
+
+    private LocalDateTime createdAt;
+}
