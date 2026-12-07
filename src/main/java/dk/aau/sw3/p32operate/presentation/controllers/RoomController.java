@@ -1,0 +1,47 @@
+package dk.aau.sw3.p32operate.presentation.controllers;
+
+import dk.aau.sw3.p32operate.business.models.Room;
+import dk.aau.sw3.p32operate.business.services.interfaces.IRoomService;
+import dk.aau.sw3.p32operate.presentation.dto.RoomDTO;
+import dk.aau.sw3.p32operate.presentation.mappers.interfaces.IRoomDTOMapper;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Controller
+public class RoomController {
+    private final IRoomService roomService;
+    private final IRoomDTOMapper roomDTOMapper;
+    public RoomController(IRoomService roomService, IRoomDTOMapper roomDTOMapper){
+        this.roomService = roomService;
+        this.roomDTOMapper = roomDTOMapper;
+    }
+
+    @GetMapping(value = "/roomoverview")
+    public String roomData(Model model) {
+        List<Room> rooms = roomService.findAllRooms();
+        List<RoomDTO> roomDTOS = new ArrayList<>();
+        for(Room r : rooms){
+            roomDTOS.add(roomDTOMapper.mapToRoomDTO(r));
+        }
+        model.addAttribute("rooms", roomDTOS);
+        return "roomOverview";
+    }
+
+    @GetMapping(value = "/dataoverview/{roomName}")
+    public String roomData(@PathVariable("roomName") int roomId , Model model) {
+        Room room = roomService.findRoom(roomId);
+        RoomDTO roomDTO = roomDTOMapper.mapToRoomDTO(room);
+        model.addAttribute("roomName", roomDTO.roomName());
+        model.addAttribute("humidity", roomDTO.humidity());
+        model.addAttribute("hoaHumidity", roomDTO.hoaHumidity());
+        model.addAttribute("temperature", roomDTO.temperature());
+        model.addAttribute("hoaTemperature", roomDTO.hoaTemperature());
+
+        return "dataOverview";
+    }
+}

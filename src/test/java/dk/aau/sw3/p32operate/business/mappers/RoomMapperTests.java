@@ -58,14 +58,12 @@ public class RoomMapperTests {
         pumpEntity.setState(ActuatorState.IDLE);
         pumpEntity.setType(ActuatorType.PUMP);
 
-        Pump pump = (Pump) actuatorMapper.mapEntityToActuator(pumpEntity);
-
         roomEntity.setRoomName("Test room");
         roomEntity.setRoomId(1);
-        roomEntity.setRoomRecordings(roomRecordEntities);
         roomEntity.setPump(pumpEntity);
 
-        Room room = roomMapper.mapFromEntityToRoom(roomEntity);
+        Room room = roomMapper.mapFromEntityToRoom(roomEntity, roomRecordEntities, null);
+        Pump pump = (Pump) actuatorMapper.mapEntityToActuator(pumpEntity, room, null);
         RoomRecord roomRecord =recordMapper.mapFromEntityToRoomRecord(roomRecordEntity, room);
         assertThat(room.getRoomId()).isEqualTo(1);
         assertThat(room.getRoomName()).isEqualTo("Test room");
@@ -107,8 +105,6 @@ public class RoomMapperTests {
         RoomRecordEntity roomRecordEntity = recordMapper.mapFromRoomRecordToEntity(roomRecord, roomEntity);
         assertThat(roomEntity.getRoomId()).isEqualTo(room.getRoomId());
         assertThat(roomEntity.getRoomName()).isEqualTo(room.getRoomName());
-        assertThat(roomEntity.getRoomRecordings().getFirst()).isEqualTo(roomRecordEntity);
-        assertThat(roomEntity.getRoomRecordings()).hasSize(1);
         assertThat(roomEntity.getPump()).isEqualTo(pumpEntity);
     }
 }

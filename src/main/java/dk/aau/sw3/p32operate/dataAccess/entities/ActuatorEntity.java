@@ -30,8 +30,4 @@ public class ActuatorEntity {
     @Column(name = "state")
     @Enumerated(EnumType.STRING)
     private ActuatorState state;
-
-    @OneToMany(mappedBy = "actuator")
-    @OrderBy("time DESC")
-    private List<StateRecordEntity> stateRecords;
 }

@@ -26,7 +26,7 @@ public class BatteryRecordEntity {
     @Column(nullable = false)
     private double level;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "battery_id", nullable = false)
     private BatteryEntity battery;
 

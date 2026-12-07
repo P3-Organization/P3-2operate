@@ -22,9 +22,18 @@ public class RoomDTOMapper implements IRoomDTOMapper {
     @Override
     public RoomDTO mapToRoomDTO(Room room){
         List<RoomRecordDTO> records = new ArrayList<>();
-        RoomDTO roomDTO = new RoomDTO(room.getRoomId(),room.getRoomName(),records);
-        for(RoomRecord re : room.getRecords()){
-            records.add(recordDTOMapper.mapToRoomRecordDTO(re, roomDTO));
+        RoomDTO roomDTO = new RoomDTO(
+                room.getRoomId(),
+                room.getRoomName(),
+                room.getHumidity(),
+                room.getHoaHumidity(),
+                room.getTemperature(),
+                room.getHoaTemperature(),
+                records);
+        if(room.getRecords() != null && room.getRecords().size() > 0){
+            for(RoomRecord re : room.getRecords()){
+                records.add(recordDTOMapper.mapToRoomRecordDTO(re, roomDTO));
+            }
         }
         return roomDTO;
     }
