@@ -128,9 +128,11 @@
 <script src="https://cdn.amcharts.com/lib/5/themes/Animated.js"></script>
 <script src="https://cdn.amcharts.com/lib/5/themes/ResponsiveMax.js"></script>
 <script src="https://cdn.amcharts.com/lib/5/themes/Adaptive.js"></script>
-<script>
+<script th:inline="javascript">
     let btn = document.querySelector('#btn');
     let sidebar = document.querySelector('.sidebar');
+    let data = /*[[${recordings}]]*/ []
+    console.log(data);
 
     btn.onclick = function() {
         sidebar.classList.toggle('active');
@@ -181,39 +183,6 @@
             })
         }));
 
-        //!!generating random data here but later where we insert the given data from 2operate!!
-        //copied directly from source "https://www.amcharts.com/demos/area-with-time-based-data/"
-        function generateData(){
-            var chartData = [];
-            //current date
-            var firstDate = new Date();
-
-            //setting 500 minutes back
-            firstDate.setMinutes(firstDate.getMinutes() - 500, 0, 0);
-
-            //generating 500 data items
-            var humidity = 100, HOAhumidity = 100, temperature = 50, HOAtemperature = 50;
-            for (var i = 0; i < 100; i++){
-                var newDate = new Date(firstDate);
-                // each time we add one minute
-                newDate.setMinutes(newDate.getMinutes() + i);
-                // some random number !!This is to be edited into the given data
-                humidity += Math.round((Math.random() < 0.5 ? 1 : -1) * Math.random() * 10);
-                HOAhumidity += Math.round((Math.random() < 0.5 ? 1 : -1) * Math.random() * 10);
-                temperature += Math.round((Math.random() < 0.5 ? 1 : -1) * Math.random() * 10);
-                HOAtemperature += Math.round((Math.random() < 0.5 ? 1 : -1) * Math.random() * 10);
-                // add data item to the array
-                chartData.push({
-                    dato: newDate.getTime(),
-                    forbrug1: humidity,
-                    forbrug2: HOAhumidity,
-                    forbrug3: temperature,
-                    forbrug4: HOAtemperature
-                });
-            }
-            return chartData;
-        }
-        var data = generateData();
 
         //creating lines making the line chart
         function CreateSeries(name, field, color) {
@@ -280,7 +249,7 @@
         var sbseries = scrollbarX.chart.series.push(am5xy.LineSeries.new (root, {
             xAxis: sbxAxis,
             yAxis: sbyAxis,
-            valueYField: "forbrug",
+            valueYField: "forbrug1",
             valueXField: "dato"
         }));
         sbseries.data.setAll(data);
