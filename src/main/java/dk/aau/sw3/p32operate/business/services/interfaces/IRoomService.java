@@ -11,6 +11,8 @@ public interface IRoomService {
     Room findCustomOptionsRoom(String roomName, int roomRecordsCount, int stateRecordsCount);
     Room findCustomOptionsRoom(int id, int roomRecordsCount, int stateRecordsCount);
 
+    List<Room> findLatestMeasurementsFromAllRooms();
+
     List<Room> findAllRooms();
 
     void startPump(String roomName);
