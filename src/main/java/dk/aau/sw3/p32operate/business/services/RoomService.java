@@ -182,4 +182,13 @@ public class RoomService implements IRoomService {
         }
         return roomMapper.mapFromEntityToRoom(roomEntity.get(), roomRecordEntities, stateRecordEntities);
     }
+
+    public List<Room> findLatestMeasurementsFromAllRooms() {
+        List<Room> emptyRooms = findAllRooms();
+        List<Room> allRooms = new ArrayList<>();
+        for (Room room : emptyRooms) {
+            allRooms.add(findCustomOptionsRoom(room.getRoomId(), 1, 1));
+        }
+        return allRooms;
+    }
 }

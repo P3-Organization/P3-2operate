@@ -90,30 +90,30 @@
         <section class="home-panel home-rooms">
             <h2>Værelser</h2>
             <div class="room-grid">
-                <a class="room-tile" data-room="St (Køkken)">St (Køkken)</a>
-                <a class="room-tile" data-room="Syd Fløj">Syd Fløj</a>
-                <a class="room-tile" data-room="Hall S.">Hall S.</a>
-                <a class="room-tile" data-room="Hall N.">Hall N.</a>
-                <a class="room-tile" data-room="Rest S.">Rest S.</a>
-                <a class="room-tile" data-room="Rest N.">Rest N.</a>
-                <a class="room-tile" data-room="Fjordstuen">Fjordstuen</a>
-                <a class="room-tile" data-room="61">61</a>
-                <a class="room-tile" data-room="62">62</a>
-                <a class="room-tile" data-room="63">63</a>
-                <a class="room-tile active" data-room="64">64</a>
-                <a class="room-tile" data-room="50">50</a>
-                <a class="room-tile" data-room="49">49</a>
+                <a class="room-tile" data-room="12">St (Køkken)</a>
+                <a class="room-tile" data-room="13">Syd Fløj</a>
+                <a class="room-tile" data-room="3">Hall S.</a>
+                <a class="room-tile" data-room="2">Hall N.</a>
+                <a class="room-tile" data-room="5">Rest S.</a>
+                <a class="room-tile" data-room="4">Rest N.</a>
+                <a class="room-tile" data-room="1">Fjordstuen</a>
+                <a class="room-tile" data-room="8">61</a>
+                <a class="room-tile" data-room="9">62</a>
+                <a class="room-tile" data-room="10">63</a>
+                <a class="room-tile active" data-room="11">64</a>
+                <a class="room-tile" data-room="7">50</a>
+                <a class="room-tile" data-room="6">49</a>
 
                 <div class="room-quick">
                     <span class="room-quick-title">Hurtige data fra værelse: <strong id="quickRoom">64</strong></span>
                     <div class="room-quick-values">
                         <div class="quick-value">
-                            <span>XX</span>
+                            <span id="quickTemperature">XX</span>
                             <small>Temperatur</small>
                         </div>
                         <div class="quick-value">
-                            <span>XX</span>
-                            <small>El (kWh)</small>
+                            <span id="quickHumidity">XX</span>
+                            <small>Fugtighed</small>
                         </div>
                     </div>
                 </div>
@@ -122,7 +122,9 @@
     </div>
 </main>
 
-<script>
+
+
+<script th:inline="javascript">
     let btn = document.querySelector('#btn');
     let sidebar = document.querySelector('.sidebar');
 
@@ -138,6 +140,14 @@
         elforbrug:  { label: "EL forbrug", unit: "kWh" },
         elpris:     { label: "EL pris",    unit: "kr/kWh" }
     };
+
+    const widgetData = {
+        batteri: /*[[${batteryLevel}]]*/ "N/A",
+        fugtighed: /*[[${averageHumidity}]]*/ "N/A",
+        temperatur: /*[[${averageTemperature}]]*/ "N/A",
+        elforbrug: /*[[${consumptionInKwh}]]*/ "N/A",
+        elpris: /*[[${currentHourPriceDKK}]]*/ "N/A"
+    }
 
     const storageKey = "homeWidgetTiles";
     let selected = JSON.parse(localStorage.getItem(storageKey) || "null") || ["batteri", "fugtighed", "temperatur", "elforbrug", "elpris"];
@@ -156,9 +166,12 @@
             tile.className = "widget-tile";
             tile.innerHTML =
                 '<button class="tile-remove" title="Fjern">&times;</button>' +
-                '<strong></strong><div class="tile-value">XX</div><span class="tile-unit"></span>';
+                '<strong></strong><div class="tile-value"></div><span class="tile-unit"></span>';
             tile.querySelector("strong").textContent = t.label;
             tile.querySelector(".tile-unit").textContent = t.unit;
+
+            tile.querySelector(".tile-value").textContent = widgetData[key] ?? "XX";
+
             tile.querySelector(".tile-remove").addEventListener("click", () => {
                 selected.splice(index, 1);
                 saveSelected();
@@ -198,11 +211,17 @@
 
     renderWidget();
 
+    let roomData = {};
+    loadAllRooms();
+
+
+
     // Hurtig data for det værelse musen står over
-    const quickRoom = document.getElementById("quickRoom");
     document.querySelectorAll(".room-tile[data-room]").forEach(tile => {
         tile.addEventListener("mouseenter", () => {
-            quickRoom.textContent = tile.dataset.room;
+
+            const roomId = Number(tile.dataset.room); // Convert string to number id
+            showRoomData(roomId);
             document.querySelectorAll(".room-tile").forEach(t => t.classList.remove("active"));
             tile.classList.add("active");
         });
@@ -231,6 +250,34 @@
             setMode(btn.dataset.mode);
         });
     });
+
+    async function loadAllRooms() {
+        try {
+            const response = await fetch("/api/v1/rooms/measurements");
+
+            if (!response.ok) {
+                throw new Error("Failed to fetch room data");
+            }
+
+            const rooms = await response.json();
+
+            roomData = Object.fromEntries(
+                rooms.map(room => [room.roomId, room])
+            );
+
+        } catch (error) {
+            console.error("Error loading rooms:", error);
+        }
+    }
+
+    function showRoomData(roomId) {
+        const data = roomData[roomId];
+
+        document.getElementById("quickRoom").textContent = data.roomName ?? "N/A";
+
+        document.getElementById("quickTemperature").textContent = data.temperature.toFixed(1) ?? "N/A";
+        document.getElementById("quickHumidity").textContent = data.humidity.toFixed(1) ?? "N/A";
+    }
 </script>
 </body>
 </html>

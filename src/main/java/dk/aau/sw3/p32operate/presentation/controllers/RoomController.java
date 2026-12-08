@@ -3,11 +3,13 @@ package dk.aau.sw3.p32operate.presentation.controllers;
 import dk.aau.sw3.p32operate.business.models.Room;
 import dk.aau.sw3.p32operate.business.services.interfaces.IRoomService;
 import dk.aau.sw3.p32operate.presentation.dto.RoomDTO;
+import dk.aau.sw3.p32operate.presentation.dto.RoomFrontendDTO;
 import dk.aau.sw3.p32operate.presentation.mappers.interfaces.IRoomDTOMapper;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,5 +47,11 @@ public class RoomController {
         System.out.println(room.getRecords().size());
 
         return "dataOverview";
+    }
+
+    @ResponseBody
+    @GetMapping("api/v1/rooms/measurements")
+    public List<RoomFrontendDTO> getLatestMeasurements() {
+        return roomDTOMapper.mapToRoomFrontendDTOList(roomService.findLatestMeasurementsFromAllRooms());
     }
 }
