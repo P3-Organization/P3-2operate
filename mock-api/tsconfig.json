@@ -1,0 +1,12 @@
+{
+  "extends": "@tsconfig/node24/tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "./src",
+    "outDir": "./dist",
+    "module": "NodeNext",
+    "strict": true
+  },
+  "types": ["node"],
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist"]
+}

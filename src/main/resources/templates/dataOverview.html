@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="/css/navigationbar.css">
     <link rel="stylesheet" href="/css/design.css">
     <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
-    <title>DataOverview</title>
+    <title th:text="${roomName}"></title>
 </head>
 <body>
     <nav class="Navigationbar">
@@ -24,8 +24,8 @@
         <div class="info">
             <img src="/images/Profile_image.avif" class="user_image">
             <h3>Profil Info:</h3>
-            <p>Navn:</p>
-            <p>Email:</p>
+            <p>Navn: <span sec:authentication="name"></span></p>
+            <p>Email: <span sec:authentication="principal.email"></span></p>
             <p>Adgang:</p>
         </div>
         <ul>
@@ -42,10 +42,12 @@
                 </a>
             </li>
             <li>
-                <a href="#">
-                    <i class="bx bx-log-out"></i>
-                    <span class="nav-item">Log Ud</span>
-                </a>
+                <form th:action="@{/logout}" method="post"> <!-- Need to send a post request to logout -->
+                    <button type="submit" class="logout-button">
+                        <i class="bx bx-log-out"></i>
+                        <span class="nav-item">Log ud</span>
+                    </button>
+                </form>
             </li>
         </ul>
     </div>
@@ -66,7 +68,8 @@
                                             af både fugt og temperatur, hvert <br>
                                             minut til en computer via WI-FI</span>
                 </i>
-                <p class="number" style="color: #010180">XX</p>
+
+                <p class="number" style="color: #010180" th:text="${humidity}"></p>
                 <p class="name">Fugt Måling</p>
             </div>
             <div id="HOAHumidity">
@@ -81,7 +84,8 @@
                                             Home Assistance, som videresender dataen <br>
                                             til en database på computerens server</span>
                 </i>
-                <p class="number" style="color: #80017f">XX</p>
+
+                <p class="number" style="color: #80017f" th:text="${hoaHumidity}"></p>
                 <p class="name">HOA Fugt</p>
             </div>
             <div id="Temperature">
@@ -95,7 +99,7 @@
                                             af både fugt og temperatur, hvert <br>
                                             minut til en computer via WI-FI</span>
                 </i>
-                <p class="number" style="color: #f90d0d">XX</p>
+                <p class="number" style="color: #f90d0d" th:text="${temperature}">XX</p>
                 <p class="name">Temperatur Måling</p>
             </div>
             <div id="HOATemperature">
@@ -110,7 +114,7 @@
                                             Home Assistance, som videresender dataen <br>
                                             til en database på computerens server</span>
                 </i>
-                <p class="number" style="color: #ffa701">XX</p>
+                <p class="number" style="color: #ffa701" th:text="${hoaTemperature}">>XX</p>
                 <p class="name">HOA Temperatur</p>
             </div>
         </div>

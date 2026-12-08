@@ -21,22 +21,22 @@ public class RoomEntity {
     @Column(name = "room_id", nullable = false)
     private Integer roomId;
 
-    @Column(name = "room_name")
+    @Column(name = "room_name", unique = true, nullable = false)
     private String roomName;
 
-    @OneToMany(mappedBy = "room")
-    private List<RoomRecordEntity> roomRecordings;
+    @OneToOne(mappedBy = "room")
+    private PumpEntity pump;
 
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
         RoomEntity that = (RoomEntity) o;
-        return Objects.equals(roomId, that.roomId) && Objects.equals(roomName, that.roomName) && Objects.equals(roomRecordings, that.roomRecordings);
+        return Objects.equals(roomId, that.roomId);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(roomId, roomName, roomRecordings);
+        return Objects.hash(roomId);
     }
 
 }

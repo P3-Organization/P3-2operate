@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="/css/navigationbar.css">
     <link rel="stylesheet" href="/css/design.css">
     <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
-    <title>DataOverview</title>
+    <title>Room overview</title>
 </head>
 <body>
     <nav class="Navigationbar">
@@ -24,8 +24,8 @@
     <div class="info">
         <img src="/images/Profile_image.avif" class="user_image">
         <h3>Profil Info:</h3>
-        <p>Navn:</p>
-        <p>Email:</p>
+        <p>Navn: <span sec:authentication="name"></span></p>
+        <p>Email: <span sec:authentication="principal.email"></span></p>
         <p>Adgang:</p>
     </div>
     <ul>
@@ -42,10 +42,12 @@
             </a>
         </li>
         <li>
-            <a href="#">
-                <i class="bx bx-log-out"></i>
-                <span class="nav-item">Log Ud</span>
-            </a>
+            <form th:action="@{/logout}" method="post"> <!-- Need to send a post request to logout -->
+                <button type="submit" class="logout-button">
+                    <i class="bx bx-log-out"></i>
+                    <span class="nav-item">Log ud</span>
+                </button>
+            </form>
         </li>
     </ul>
 </div>
@@ -54,18 +56,12 @@
 <h1>Værelser:</h1>
 <div class="container">
     <div class="button-group">
-        <button type="button" id="49" onclick="window.location.href='/dataOverview/49'">49</button>
-        <button type="button" id="50" onclick="window.location.href='/dataOverview/50'">50</button>
-        <button type="button" id="61" onclick="window.location.href='/dataOverview/61'">61</button>
-        <button type="button" id="62" onclick="window.location.href='/dataOverview/62'">62</button>
-        <button type="button" id="63" onclick="window.location.href='/dataOverview/63'">63</button>
-        <button type="button" id="64" onclick="window.location.href='/dataOverview/64'">64</button>
-        <br>
-        <button type="button" id="ST_Køkken" onclick="window.location.href='/dataOverview/ST_Køkken'">ST Køkken</button>
-        <button type="button" id="Syd_fløj" onclick="window.location.href='/dataOverview/Syd_fløj'">Syd Fløj</button>
-        <button type="button" id="Hall_S" onclick="window.location.href='/dataOverview/Hall_S'">Hall S.</button>
-        <button type="button" id="Hall_N" onclick="window.location.href='/dataOverview/Hall_N'">Hall N.</button>
-        <button type="button" id="Fjordstuen" onclick="window.location.href='/dataOverview/Fjordstuen'">Fjordstuen</button>
+        <button th:each="room : ${rooms}"
+                type="button"
+                th:id="${room.roomId}"
+                th:onclick="|window.location.href='@{/dataoverview/{name}(name=${room.roomId})}'|"
+                th:text="${room.roomName}">
+        </button>
     </div>
 </div>
 
