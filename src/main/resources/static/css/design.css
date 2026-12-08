@@ -70,7 +70,6 @@ h1 {
 .data-main-content .data-grid > div .bx.bx-info-circle{
     position: relative;
     left: 30px;
-    position: relative;
     display: inline-block;
     cursor: default;
 }
@@ -92,6 +91,58 @@ h1 {
 .data-main-content .data-grid > div .bx.bx-info-circle:hover .info_text{
     visibility: visible;
     transition-delay: 0.3s;
+}
+/*Toggle for DataOverview.html css code*/
+.data-main-content > div > p {
+    color: black;
+}
+.data-main-content > div .toggle{
+    position: relative;
+    justify-content: left;
+    top: 20px;
+    display: inline-block;
+    width: 200px;
+    height: 64px;
+}
+.data-main-content > div .toggle input{
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+.data-main-content > div .toggle .slider{
+    border-radius: 34px;
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: red;
+    -webkit-transition: .4s;
+    transition: .4s;
+}
+.data-main-content > div .toggle .slider:before{
+    border-radius: 50%;
+    position: absolute;
+    content: "";
+    height: 56px;
+    width: 56px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    -webkit-transition: .4s;
+    transition: .4s;
+}
+.data-main-content > div .toggle input:checked + .slider{
+    background-color: green;
+}
+.data-main-content > div .toggle input:focus + .slider{
+    box-shadow: 0 0 1px green;
+}
+.data-main-content > div .toggle input:checked + .slider:before{
+    -webkit-transform: translateX(136px);
+    -ms-transform: translateX(136px);
+    transform: translateX(136px);
 }
 
 /*battery.html*/
@@ -161,7 +212,7 @@ h1 {
         position: relative;
         top: 20px;
     }
-    /*Toggle css code*/
+    /*Toggle for Battery.html css code*/
     .battery-main-content .battery > div .toggle{
         position: relative;
         top: 60px;
