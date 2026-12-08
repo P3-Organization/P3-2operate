@@ -53,7 +53,7 @@
     </div>
 
     <!--Code for this page starts in this <div> seen below-->
-    <h1>Data for Værelse:</h1>
+    <h1 th:text="|Data for Værelse: ${roomName}|"></h1>
     <div class="data-main-content">
         <div class="data-graphs"></div>
         <div class="data-grid">
@@ -69,7 +69,7 @@
                                             minut til en computer via WI-FI</span>
                 </i>
 
-                <p class="number" style="color: #010180" th:text="${humidity}"></p>
+                <p class="number" id="humidityNumber" style="color: #010180" th:text="${humidity}"></p>
                 <p class="name">Fugt Måling</p>
             </div>
             <div id="HOAHumidity">
@@ -85,7 +85,7 @@
                                             til en database på computerens server</span>
                 </i>
 
-                <p class="number" style="color: #80017f" th:text="${hoaHumidity}"></p>
+                <p class="number" id="hoaHumidityNumber"style="color: #80017f" th:text="${hoaHumidity}"></p>
                 <p class="name">HOA Fugt</p>
             </div>
             <div id="Temperature">
@@ -99,7 +99,7 @@
                                             af både fugt og temperatur, hvert <br>
                                             minut til en computer via WI-FI</span>
                 </i>
-                <p class="number" style="color: #f90d0d" th:text="${temperature}">XX</p>
+                <p class="number" id="temperatureNumber" style="color: #f90d0d" th:text="${temperature}">XX</p>
                 <p class="name">Temperatur Måling</p>
             </div>
             <div id="HOATemperature">
@@ -114,7 +114,7 @@
                                             Home Assistance, som videresender dataen <br>
                                             til en database på computerens server</span>
                 </i>
-                <p class="number" style="color: #ffa701" th:text="${hoaTemperature}">>XX</p>
+                <p class="number" id="hoaTemperatureNumber" style="color: #ffa701" th:text="${hoaTemperature}">>XX</p>
                 <p class="name">HOA Temperatur</p>
             </div>
         </div>
@@ -129,9 +129,29 @@
 <script src="https://cdn.amcharts.com/lib/5/themes/ResponsiveMax.js"></script>
 <script src="https://cdn.amcharts.com/lib/5/themes/Adaptive.js"></script>
 <script th:inline="javascript">
-    let btn = document.querySelector('#btn');
-    let sidebar = document.querySelector('.sidebar');
+    let btn = document.querySelector("#btn");
+    let sidebar = document.querySelector(".sidebar");
+
+    let humidityP = document.querySelector("#humidityNumber")
+    let hoaHumidityP = document.querySelector("#hoaHumidityNumber")
+    let temperatureP = document.querySelector("#temperatureNumber")
+    let hoaTemperatureP = document.querySelector("#hoaTemperatureNumber")
+
     let data = /*[[${recordings}]]*/ []
+    data = data.map(function (r) {
+        return {
+            time: new Date(r.time).getTime(),
+            humidity: r.humidity,
+            hoaHumidity: r.hoaHumidity,
+            temperature: r.temperature,
+            hoaTemperature: r.hoaTemperature
+        };
+    });
+    data.sort(function (a, b) { return a.time - b.time; });
+    let times = data.map(function (r) { return r.time; });
+    console.log("Første:", new Date(Math.min.apply(null, times)));
+    console.log("Sidste:", new Date(Math.max.apply(null, times)));
+    console.log("Sidste i arrayet:", new Date(data[data.length - 1].time));
     console.log(data);
 
     btn.onclick = function() {
@@ -140,7 +160,7 @@
 
     am5.ready(function(){
         //creating root and chart
-        var root = am5.Root.new(document.querySelector('.data-graphs'));
+        let root = am5.Root.new(document.querySelector('.data-graphs'));
 
         root.setThemes([
             am5themes_Animated.new(root),
@@ -154,7 +174,7 @@
             fillOpacity: 1
         }));
 
-        var chart = root.container.children.push(am5xy.XYChart.new(root, {
+        let chart = root.container.children.push(am5xy.XYChart.new(root, {
             panX: true, //drag the plot sideways
             panY: true, //drag the plot up/down
             wheelY: "zoomX", //the mouse wheel zooms
@@ -163,7 +183,7 @@
         }));
 
         //creating the y-axis
-        var yAxis = chart.yAxes.push(am5xy.ValueAxis.new(root, {
+        let yAxis = chart.yAxes.push(am5xy.ValueAxis.new(root, {
             maxDeviation: 1, //pan or zoom out to a whole visible range
             renderer: am5xy.AxisRendererY.new (root, {
                 pan: "zoom" //drag along the axis labels to zoom the axis in and out
@@ -171,7 +191,7 @@
         }));
 
         //creating the x-axis
-        var xAxis = chart.xAxes.push(am5xy.DateAxis.new(root, {
+        let xAxis = chart.xAxes.push(am5xy.DateAxis.new(root, {
             //zoomed out, the minutes are combined into longer periods, so fewer points are drawn
             groupData: true,
             maxDeviation: 0.5,
@@ -186,12 +206,12 @@
 
         //creating lines making the line chart
         function CreateSeries(name, field, color) {
-            var series = chart.series.push(am5xy.LineSeries.new(root, {
+            let series = chart.series.push(am5xy.LineSeries.new(root, {
                 name: name,
                 xAxis: xAxis,
                 yAxis: yAxis,
                 valueYField: field,
-                valueXField: "dato",
+                valueXField: "time",
                 stroke: am5.color(color),
                 fill: am5.color(color),
                 tooltip: am5.Tooltip.new(root, {
@@ -199,20 +219,46 @@
                     labelText: "[bold]{name}[/]\n{valueX.formatDate()}: {valueY}" //series name becomes bold, with the date and value below
                 })
             }));
-            series.strokes.template.set("strokeWidth", 2); //2px lines
+            series.strokes.template.set("strokeWidth", 2);
+            series.events.on("over", (ev) => {
+                console.log(ev.target.dataItem.dataContext)
+            })
+            series.bullets.push(function () {
+                let circle = am5.Circle.new(root, {
+                    radius: 4,
+                    fill: series.get("fill"),
+                    cursorOverStyle: "pointer"
+                });
+
+                circle.events.on("click", function (ev) {
+                    let row = ev.target.dataItem.dataContext;
+                    humidityP.textContent = row.humidity;
+                    if (row.hoaHumidity != null){
+                        hoaHumidityP.textContent = row.hoaHumidity;
+                    }else {
+                        hoaHumidityP.textContent = "0"
+                    }
+                    if (row.hoaTemperature != null){
+                        hoaTemperatureP.textContent = row.hoaTemperature;
+                    }else {
+                        hoaTemperatureP.textContent = "0";
+                    }
+                    temperatureP.textContent = row.temperature;
+                });
+
+                return am5.Bullet.new(root, { sprite: circle });
+            });
             series.data.setAll(data);
             return series;
         }
-        var serieshumidity = CreateSeries("Fugt:", "forbrug1", 0x000080);
-        var seriesHOAhumidity = CreateSeries("HOA Fugt:", "forbrug2", 0x800080);
-        var seriestemperature = CreateSeries("Temperatur:", "forbrug3", 0xFF0000);
-        var seriesHOAtemperature= CreateSeries("HOA Temperatur:", "forbrug4", 0xFFA500);
+        let serieshumidity = CreateSeries("Fugt:", "humidity", 0x000080);
+        let seriesHOAhumidity = CreateSeries("HOA Fugt:", "hoaHumidity", 0x800080);
+        let seriestemperature = CreateSeries("Temperatur:", "temperature", 0xFF0000);
+        let seriesHOAtemperature= CreateSeries("HOA Temperatur:", "hoaTemperature", 0xFFA500);
 
 
-        serieshumidity.events.once("datavalidated", function (){
-            var lastDate = new Date(data[data.length - 1].dato);
-            var firstDate = new Date(lastDate.getTime() - 3600000) //an hour before the last point
-            xAxis.zoomToDates(firstDate, lastDate);
+        serieshumidity.events.once("datavalidated", function () {
+            xAxis.zoom(0, 1);   // 0 = begyndelsen, 1 = slutningen af alle data
         });
 
         //adding a curser
@@ -224,41 +270,19 @@
         xAxis.set("tooltip", am5.Tooltip.new(root, {})); //cursor shows time
         yAxis.set("tooltip", am5.Tooltip.new(root, {})); //cursor shows value
 
-        var scrollbarX = am5xy.XYChartScrollbar.new (root, {
+        let scrollbarX = am5.Scrollbar.new(root, {
             orientation: "horizontal",
-            height: 50 // 50px tall, with a preview of the line
+            marginTop: 10,
+            marginBottom: 15,
+            marginLeft: 10,
+            marginRight: 10
         });
         chart.set("scrollbarX", scrollbarX);
-
-        //the scrollbar has a chart of its own: drawing the preview inside
-        var sbxAxis = scrollbarX.chart.xAxes.push(am5xy.DateAxis.new(root, {
-            baseInterval: { timeUnit: "minute", count: 1 },
-            renderer: am5xy.AxisRendererX.new(root, {
-                opposite: false,  // labels under the preview
-                strokeOpacity: 0, // no axis line
-                minorGridEnabled: true,
-                minGridDistance: 60
-            })
-        }));
-
-        var sbyAxis = scrollbarX.chart.yAxes.push(am5xy.ValueAxis.new (root, {
-            renderer: am5xy.AxisRendererY.new(root, {})
-        }));
-
-        //preview line
-        var sbseries = scrollbarX.chart.series.push(am5xy.LineSeries.new (root, {
-            xAxis: sbxAxis,
-            yAxis: sbyAxis,
-            valueYField: "forbrug1",
-            valueXField: "dato"
-        }));
-        sbseries.data.setAll(data);
-
         // Accessibility: keyboard and screen reader support
         // https://docs.amcharts.com/v5/concepts/accessibility/
         chart.setAll({
             focusable: true, // Tab reaches the chart, and a screen reader names it
-            ariaLabel: "Area chart of visits per minute over about eight hours, opening on the latest hour. The area has too many points to step through with the keyboard"
+            ariaLabel: "Graf over data for dette rum"
         });
 
     }); // end am5.ready()

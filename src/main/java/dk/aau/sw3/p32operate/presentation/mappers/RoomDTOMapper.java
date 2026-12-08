@@ -33,7 +33,7 @@ public class RoomDTOMapper implements IRoomDTOMapper {
                 records);
         if(room.getRecords() != null && room.getRecords().size() > 0){
             for(RoomRecord re : room.getRecords()){
-                records.add(recordDTOMapper.mapToRoomRecordDTO(re, roomDTO));
+                records.add(recordDTOMapper.mapToRoomRecordDTO(re));
             }
         }
         return roomDTO;

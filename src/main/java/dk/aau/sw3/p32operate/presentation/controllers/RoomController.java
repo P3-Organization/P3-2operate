@@ -43,7 +43,9 @@ public class RoomController {
         model.addAttribute("hoaHumidity", roomDTO.hoaHumidity());
         model.addAttribute("temperature", roomDTO.temperature());
         model.addAttribute("hoaTemperature", roomDTO.hoaTemperature());
-        model.addAttribute("recordings", room.getRecords());
+        model.addAttribute("recordings", roomDTO.roomRecordDTOS());
+
+
         System.out.println(room.getRecords().size());
 
         return "dataOverview";
