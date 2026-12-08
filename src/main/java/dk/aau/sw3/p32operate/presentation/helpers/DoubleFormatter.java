@@ -1,11 +1,14 @@
 package dk.aau.sw3.p32operate.presentation.helpers;
 
-public class DoubleFormatter {
-    public static String formatToTwoDecimals(Double d) {
+import org.springframework.stereotype.Component;
+
+@Component
+public class DoubleFormatter implements IDoubleFormatter {
+    public String formatToTwoDecimals(Double d) {
         return String.format("%.2f", d);
     }
 
-    public static String formatToZeroDecimals(Double d) {
+    public String formatToZeroDecimals(Double d) {
         return String.format("%.0f", d);
     }
 }

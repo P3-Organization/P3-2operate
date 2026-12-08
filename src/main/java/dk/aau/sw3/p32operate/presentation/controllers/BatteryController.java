@@ -3,6 +3,7 @@ package dk.aau.sw3.p32operate.presentation.controllers;
 import dk.aau.sw3.p32operate.business.models.Battery;
 import dk.aau.sw3.p32operate.business.services.interfaces.IBatteryService;
 import dk.aau.sw3.p32operate.presentation.helpers.DoubleFormatter;
+import dk.aau.sw3.p32operate.presentation.helpers.IDoubleFormatter;
 import io.micrometer.core.instrument.util.DoubleFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -13,9 +14,11 @@ import org.springframework.web.bind.annotation.ResponseBody;
 public class BatteryController {
 
     private final IBatteryService batteryService;
+    private final IDoubleFormatter doubleFormatter;
 
-    public BatteryController(IBatteryService batteryService) {
+    public BatteryController(IBatteryService batteryService, IDoubleFormatter doubleFormatter) {
         this.batteryService = batteryService;
+        this.doubleFormatter = doubleFormatter;
     }
 
     @GetMapping("/battery")
@@ -25,8 +28,8 @@ public class BatteryController {
         double batteryCapacity = battery.getCapacity();
         double batteryPercentage = (battery.getLevel() / battery.getCapacity()) * 100;
 
-        String batteryCapacityFormatted = DoubleFormatter.formatToTwoDecimals(batteryCapacity);
-        String batteryPercentageFormatted = DoubleFormatter.formatToZeroDecimals(batteryPercentage);
+        String batteryCapacityFormatted = doubleFormatter.formatToTwoDecimals(batteryCapacity);
+        String batteryPercentageFormatted = doubleFormatter.formatToZeroDecimals(batteryPercentage);
 
         String batteryState = battery.getState().toString();
 

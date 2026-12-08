@@ -10,6 +10,7 @@ import dk.aau.sw3.p32operate.presentation.dto.ConsumptionDTO;
 import dk.aau.sw3.p32operate.presentation.dto.ElectricityPriceDTO;
 import dk.aau.sw3.p32operate.presentation.dto.PriceEntryDTO;
 import dk.aau.sw3.p32operate.presentation.helpers.DoubleFormatter;
+import dk.aau.sw3.p32operate.presentation.helpers.IDoubleFormatter;
 import dk.aau.sw3.p32operate.presentation.mappers.interfaces.IConsumptionDTOMapper;
 import dk.aau.sw3.p32operate.presentation.mappers.interfaces.IElectricityPriceDTOMapper;
 import org.springframework.stereotype.Controller;
@@ -31,6 +32,7 @@ public class HomeController {
     private final IElectricityService electricityService;
     private final IElectricityPriceDTOMapper electricityPriceDTOMapper;
     private final IConsumptionDTOMapper consumptionDTOMapper;
+    private final IDoubleFormatter doubleFormatter;
 
     public HomeController(
             IRoomService roomService,
@@ -38,7 +40,8 @@ public class HomeController {
             IBatteryService batteryService,
             IElectricityService electricityService,
             IElectricityPriceDTOMapper electricityPriceDTOMapper,
-            IConsumptionDTOMapper consumptionDTOMapper
+            IConsumptionDTOMapper consumptionDTOMapper,
+            IDoubleFormatter doubleFormatter
     ) {
         this.roomService = roomService;
         this.consumptionService = consumptionService;
@@ -46,6 +49,7 @@ public class HomeController {
         this.electricityService = electricityService;
         this.electricityPriceDTOMapper = electricityPriceDTOMapper;
         this.consumptionDTOMapper = consumptionDTOMapper;
+        this.doubleFormatter = doubleFormatter;
     }
 
     @GetMapping("/")
@@ -62,7 +66,7 @@ public class HomeController {
         Optional<PriceEntryDTO> currentPriceDTO = getCurrentHourPrice(electricityPriceDTO);
 
         if (currentPriceDTO.isPresent()) {
-            String formattedElectricityPrice = DoubleFormatter.formatToTwoDecimals(currentPriceDTO.get().dkkPerKwh());
+            String formattedElectricityPrice = doubleFormatter.formatToTwoDecimals(currentPriceDTO.get().dkkPerKwh());
             model.addAttribute("currentHourPriceDKK", formattedElectricityPrice);
         }
         else {
@@ -70,7 +74,7 @@ public class HomeController {
         }
         // get battery level
         double batteryLevel = batteryService.findCustomPropertyBattery(14, 1, 1).getLevel();
-        String formattedBatteryLevel = DoubleFormatter.formatToTwoDecimals(batteryLevel);
+        String formattedBatteryLevel = doubleFormatter.formatToTwoDecimals(batteryLevel);
 
         model.addAttribute("batteryLevel", formattedBatteryLevel);
 
@@ -79,7 +83,7 @@ public class HomeController {
         List<ConsumptionDTO> consumptionDTOs = consumptionDTOMapper.mapToDTOList(consumptionService.getAll());
         ConsumptionDTO latestConsumptionDTO = consumptionDTOs.getLast();
 
-        String formattedConsumption = DoubleFormatter.formatToTwoDecimals(latestConsumptionDTO.kwh());
+        String formattedConsumption = doubleFormatter.formatToTwoDecimals(latestConsumptionDTO.kwh());
         model.addAttribute("consumptionInKwh", formattedConsumption);
         // get notifications for current user
 
@@ -105,7 +109,7 @@ public class HomeController {
             Room r = roomService.findCustomOptionsRoom(room.getRoomId(), 1, 1);
             tempSum += r.getTemperature();
         }
-        return DoubleFormatter.formatToTwoDecimals(tempSum / allRooms.size());
+        return doubleFormatter.formatToTwoDecimals(tempSum / allRooms.size());
     }
 
     String getAverageHumidity() {
@@ -116,7 +120,7 @@ public class HomeController {
             Room r = roomService.findCustomOptionsRoom(room.getRoomId(), 1, 1);
             humiditySum += r.getHumidity();
         }
-        return DoubleFormatter.formatToTwoDecimals(humiditySum / allRooms.size());
+        return doubleFormatter.formatToTwoDecimals(humiditySum / allRooms.size());
     }
 
 }
