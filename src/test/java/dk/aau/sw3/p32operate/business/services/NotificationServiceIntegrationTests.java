@@ -7,6 +7,7 @@ import dk.aau.sw3.p32operate.business.models.NotificationType;
 import dk.aau.sw3.p32operate.business.models.UserNotification;
 import dk.aau.sw3.p32operate.dataAccess.entities.UserEntity;
 import dk.aau.sw3.p32operate.dataAccess.repositories.IUsersRepository;
+import dk.aau.sw3.p32operate.business.models.NotificationType;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -90,7 +91,7 @@ public class NotificationServiceIntegrationTests {
                 null,
                 "Charge battery",
                 "Electricity prices are currently low.",
-                NotificationType.BATTERY_CHARGE,
+                NotificationType.BATTERY_CHARGE_RECOMMENDED,
                 null
         );
     }
