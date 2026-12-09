@@ -26,6 +26,7 @@ public class RoomDTOMapper implements IRoomDTOMapper {
         RoomDTO roomDTO = new RoomDTO(
                 room.getRoomId(),
                 room.getRoomName(),
+                room.getPump().getState(),
                 room.getHumidity(),
                 room.getHoaHumidity(),
                 room.getTemperature(),

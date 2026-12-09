@@ -1,6 +1,5 @@
 package dk.aau.sw3.p32operate.presentation.controllers;
 
-import dk.aau.sw3.p32operate.business.models.Battery;
 import dk.aau.sw3.p32operate.business.models.Room;
 import dk.aau.sw3.p32operate.business.services.interfaces.IBatteryService;
 import dk.aau.sw3.p32operate.business.services.interfaces.IConsumptionService;
@@ -9,7 +8,6 @@ import dk.aau.sw3.p32operate.business.services.interfaces.IRoomService;
 import dk.aau.sw3.p32operate.presentation.dto.ConsumptionDTO;
 import dk.aau.sw3.p32operate.presentation.dto.ElectricityPriceDTO;
 import dk.aau.sw3.p32operate.presentation.dto.PriceEntryDTO;
-import dk.aau.sw3.p32operate.presentation.helpers.DoubleFormatter;
 import dk.aau.sw3.p32operate.presentation.helpers.IDoubleFormatter;
 import dk.aau.sw3.p32operate.presentation.mappers.interfaces.IConsumptionDTOMapper;
 import dk.aau.sw3.p32operate.presentation.mappers.interfaces.IElectricityPriceDTOMapper;
@@ -81,6 +79,7 @@ public class HomeController {
 
         // get latest electricity consumption
         List<ConsumptionDTO> consumptionDTOs = consumptionDTOMapper.mapToDTOList(consumptionService.getAll());
+        model.addAttribute("consumptionDTOs", consumptionDTOs);
         ConsumptionDTO latestConsumptionDTO = consumptionDTOs.getLast();
 
         String formattedConsumption = doubleFormatter.formatToTwoDecimals(latestConsumptionDTO.kwh());

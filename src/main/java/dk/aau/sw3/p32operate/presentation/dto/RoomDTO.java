@@ -9,6 +9,7 @@ import java.util.List;
 public record RoomDTO(
         Integer roomId,
         String roomName,
+        ActuatorState actuatorState,
 
         Double humidity,
         Double hoaHumidity,
