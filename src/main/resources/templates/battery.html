@@ -95,7 +95,7 @@
 
 </body>
 
-<script>
+<script th:inline="javascript">
     let btn = document.querySelector('#btn');
     let sidebar = document.querySelector('.sidebar');
 
@@ -103,7 +103,7 @@
         sidebar.classList.toggle('active');
     };
 
-    let state = "[[${batteryState}]]"
+    let state = /*[[${batteryState}]]*/ "";
     console.log(state);
 
 
@@ -115,44 +115,122 @@
 
     dischargeToggle.addEventListener("change", toggleDischargeFunction)
 
+    let csrfToken  = /*[[${_csrf.token}]]*/ "";
+    let csrfHeader = /*[[${_csrf.headerName}]]*/ "";
+
     async function toggleChargeFunction() {
+        let userResponse;
         let response;
-        if (chargeToggle.checked === false) {
-            response = await fetch("http://localhost:8080/stopCharge");
-            console.log("Stop charging the battery");
-        } else {
-            if (dischargeToggle.checked === true) {
-                response = await fetch("http://localhost:8080/transitionFromDischargeToCharge");
-                console.log("Discharge is already checked");
-                dischargeToggle.checked = false;
+        try {
+            if (chargeToggle.checked === false) { // Battery was charging, stop the charging now
+                userResponse = confirm("Vil du stoppe med at oplade batteriet?");
+                if (userResponse) {
+                    response = await fetch("http://localhost:8080/stopCharge", {
+                        method: "POST",
+                        headers: {[csrfHeader]: csrfToken}
+                    });
+                }
+
             } else {
-                response = await fetch("http://localhost:8080/charge");
-                console.log("Just charge battery");
+                if (dischargeToggle.checked === true) { // Battery is currently discharging, first disable charging, then start charging.
+                    userResponse = confirm("Batteriet er på nuværende tidspunkt i brug. Vil du stoppe batteriet, og starte opladningen i stedet?");
+
+                    if (userResponse) {
+                        response = await fetch("http://localhost:8080/transitionFromDischargeToCharge", {
+                            method: "POST",
+                            headers: { [csrfHeader]: csrfToken }});
+                        dischargeToggle.checked = false;
+                    }
+
+                } else { // Battery is currently idle, start charging
+                    userResponse = confirm("Vil du starte opladningen af batteriet?");
+
+                    if (userResponse)
+                        response = await fetch("http://localhost:8080/charge", {
+                            method: "POST",
+                            headers: { [csrfHeader]: csrfToken }
+                        });
+                }
+
             }
-            if (!response.ok) {
-                console.log("Something went wrong when changing the battery's charging state");
+            if (!userResponse) { cancelLastToggle(chargeToggle); }
+            else {
+                if (!response.ok) {
+                    alert(`Der opstod en fejl under forsøget på at ændre batteriets tilstand\n
+            HTTP-fejl ${response.status}: ${response.statusText}\n
+            Prøv venligst igen, eller kontakt 2operate.
+            `)
+                    cancelLastToggle(chargeToggle);
+                } else {
+                    alert("Ændring af batteri status var en success!");
+                }
             }
+        } catch (error) {
+            console.error("Fejl ved ændring af batteriets tilstand:", error);
+
+            alert("Der opstod en fejl under forsøget på at ændre batteriets tilstand. Prøv venligst igen.");
+
+            cancelLastToggle(chargeToggle);
         }
     }
 
     async function toggleDischargeFunction() {
         let response;
-        if (dischargeToggle.checked === false) {
-            response = await fetch("http://localhost:8080/stopBattery");
-            console.log("Stop discharging the battery");
-        } else {
-            if (chargeToggle.checked === true) {
-                response = await fetch("http://localhost:8080/transitionFromChargeToDischarge")
-                console.log("Charge is already checked");
-                chargeToggle.checked = false;
+        let userResponse;
+        try {
+            if (dischargeToggle.checked === false) { // Battery is currently being discharged, stop the discharging.
+                userResponse = confirm("Vil du stoppe med at bruge batteriet?");
+
+                if (userResponse)
+                    response = await fetch("http://localhost:8080/stopBattery", {
+                        method: "POST",
+                        headers: { [csrfHeader]: csrfToken }
+                    });
             } else {
-                response = await fetch("http://localhost:8080/startBattery");
-                console.log("Just discharge the battery");
+                if (chargeToggle.checked === true) { // Battery is currently being charged. Disable charging and start discharging
+                    userResponse = confirm("Batteriet er i gang med at blive opladt. Vil du stoppe opladningen og starte at bruge batteriet?");
+
+                    if (userResponse) {
+                        response = await fetch("http://localhost:8080/transitionFromChargeToDischarge", {
+                            method: "POST",
+                            headers: { [csrfHeader]: csrfToken }
+                        })
+                        chargeToggle.checked = false;
+                    }
+
+                } else {
+                    userResponse = confirm("Vil du starte med at bruge batteriet?");
+
+                    if (userResponse)
+                        response = await fetch("http://localhost:8080/startBattery", { // Battery is currently idle. Start discharging.
+                            method: "POST",
+                            headers: { [csrfHeader]: csrfToken }
+                        });
+                }
             }
+            if (!userResponse) { cancelLastToggle(dischargeToggle); }
+            else {
+                if (!response.ok) {
+                    alert(`Der opstod en fejl under forsøget på at ændre batteriets tilstand\n
+            HTTP-fejl ${response.status}: ${response.statusText}\n
+            Prøv venligst igen, eller kontakt 2operate.
+            `)
+                    cancelLastToggle(dischargeToggle);
+                } else {
+                    alert("Ændring af batteri status var en success!");
+                }
+            }
+        } catch (error) {
+            console.error("Fejl ved ændring af batteriets tilstand:", error);
+
+            alert("Der opstod en fejl under forsøget på at ændre batteriets tilstand. Prøv venligst igen.");
+
+            cancelLastToggle(chargeToggle);
         }
-        if (!response.ok) {
-            console.log("Something went wrong when changing the battery's discharging state");
-        }
+    }
+
+    function cancelLastToggle(toggle) {
+        toggle.checked = toggle.checked !== true;
     }
 
     if (state === "BATTERY_CHARGING") {
