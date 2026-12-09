@@ -156,19 +156,50 @@
         pumpToggle.checked = false
     }
 
-    pumpToggle.addEventListener("change", () => {
-        if(pumpToggle.checked){
-            fetch("/api/v1/rooms/"+roomId+"/pump/start", {
-                method: 'POST',
-                headers: { [csrfHeader]: csrfToken }
-            })
-        } else if(!pumpToggle.checked){
-            fetch("/api/v1/rooms/"+roomId+"/pump/stop", {
-                method: 'POST',
-                headers: { [csrfHeader]: csrfToken }
-            })
+    pumpToggle.addEventListener("change", async function() {
+        let response;
+        let userResponse;
+        try {
+            if(pumpToggle.checked){
+                userResponse = confirm("Vil du starte pumpen?");
+                if (userResponse)
+                    response = await fetch("/api/v1/rooms/"+roomId+"/pump/start", {
+                        method: 'POST',
+                        headers: { [csrfHeader]: csrfToken }
+                    })
+            } else if(!pumpToggle.checked){
+                userResponse = confirm("Vil du stoppe pumpen?");
+                if (userResponse)
+                    response = await fetch("/api/v1/rooms/"+roomId+"/pump/stop", {
+                        method: 'POST',
+                        headers: { [csrfHeader]: csrfToken }
+                    })
+            }
+            if (!userResponse) {
+                cancelLastToggle(pumpToggle);
+            } else {
+                if (!response.ok) {
+                    alert(`Der opstod en fejl under forsøget på at ændre pumpens tilstand\n
+                        HTTP-fejl ${response.status}: ${response.statusText}\n
+                        Prøv venligst igen, eller kontakt 2operate.`)
+                    cancelLastToggle(pumpToggle);
+                } else {
+                    alert("Ændring af pumpe status var en success!");
+                }
+            }
+        } catch (error) {
+            console.error("Fejl ved ændring af pumpens tilstand:", error);
+
+            alert("Der opstod en fejl under forsøget på at ændre pumpens tilstand. Prøv venligst igen.");
+
+            cancelLastToggle(pumpToggle);
         }
-    })
+
+    });
+
+    function cancelLastToggle(toggle) {
+        toggle.checked = toggle.checked !== true;
+    }
 
     let humidityP = document.getElementById("humidityNumber")
     let hoaHumidityP = document.getElementById("hoaHumidityNumber")
