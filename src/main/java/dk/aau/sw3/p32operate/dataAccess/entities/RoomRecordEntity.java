@@ -22,7 +22,7 @@ public class RoomRecordEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "room_id", nullable = false)
     private RoomEntity room;
 
@@ -55,4 +55,6 @@ public class RoomRecordEntity {
     public int hashCode() {
         return Objects.hashCode(id);
     }
+
+
 }

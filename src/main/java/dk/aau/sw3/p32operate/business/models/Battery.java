@@ -1,46 +1,68 @@
 package dk.aau.sw3.p32operate.business.models;
 
+import dk.aau.sw3.p32operate.business.models.Abstract.Actuator;
+import dk.aau.sw3.p32operate.common.enums.ActuatorState;
+
 import lombok.Getter;
 import lombok.Setter;
 
-public class Battery implements Actuator {
-    @Getter
-    private Status status;
-    @Setter @Getter
-    private int batteryLevel;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
+@Getter
+@Setter
+/*
+CHANGE STATE IN SQL WHEN STATE IS CHANGES (ON THE ACTUATOR AND CREATE A NEW RECORD
+ */
+public class Battery extends Actuator {
+
+    private double level;
+    private double capacity;
+    private List<BatteryRecord> batteryRecords;
 
     public Battery() {
-        this.status = Status.IDLE;
-        this.batteryLevel = 0;
+        super(0, ActuatorState.IDLE, new ArrayList<>());
+        this.level = 0;
+        this.capacity = 100;
+    }
+
+    public Battery(int id, ActuatorState state, double level, double capacity, List<StateRecord> stateRecords) {
+        super(id, state, stateRecords);
+        this.level = level;
+        this.capacity = capacity;
     }
 
     @Override
-    public void start() {
-        status = Status.ACTIVE;
+    public void start(){
+        setState(ActuatorState.ACTIVE);
+        System.out.println("STARTED USING BATTERY");
     }
 
-    @Override
-    public void stop() {
-        status = Status.IDLE;
+    public void stop(){
+        setState(ActuatorState.IDLE);
+        System.out.println("STOPPED USING BATTERY");
     }
 
     public void startCharge() {
-        status = Status.BATTERYCHARGING;
+        setState(ActuatorState.BATTERY_CHARGING);
+        System.out.println("CHARGING BATTERY");
     }
 
     public void stopCharge() {
-        status = Status.IDLE;
+        setState(ActuatorState.IDLE);
+        System.out.println("STOPPED CHARGING BATTERY");
     }
 
-    static void main() {
-        Battery battery = new Battery();
-
-        battery.getBatteryLevel();
-        System.out.println(battery.batteryLevel);
-        battery.setBatteryLevel(37);
-        System.out.println(battery.batteryLevel);
-
-
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Battery that = (Battery) o;
+        return Objects.equals(getId(), that.getId());
     }
 
+    @Override
+    public int hashCode() {
+        return Objects.hash(getId());
+    }
 }

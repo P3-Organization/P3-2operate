@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,7 +15,7 @@
             <li id="btn"><a href="#">Profil</a></li>
             <li><a href="/battery">Batteri</a></li>
             <li><a href="/notifications">Notifikationer</a></li>
-            <li><a href="/roomOverview">Værelser</a></li>
+            <li><a href="/roomoverview">Værelser</a></li>
             <li><a href="/">Hjem</a></li>
         </ul>
     </nav>
@@ -24,8 +24,8 @@
         <div class="info">
             <img src="/images/Profile_image.avif" class="user_image">
             <h3>Profil Info:</h3>
-            <p>Navn:</p>
-            <p>Email:</p>
+            <p>Navn: <span sec:authentication="name"></span></p>
+            <p>Email: <span sec:authentication="principal.email"></span></p>
             <p>Adgang:</p>
         </div>
         <ul>
@@ -42,10 +42,12 @@
                 </a>
             </li>
             <li>
-                <a href="#">
-                    <i class="bx bx-log-out"></i>
-                    <span class="nav-item">Log Ud</span>
-                </a>
+                <form th:action="@{/logout}" method="post"> <!-- Need to send a post request to logout -->
+                    <button type="submit" class="logout-button">
+                        <i class="bx bx-log-out"></i>
+                        <span class="nav-item">Log ud</span>
+                    </button>
+                </form>
             </li>
         </ul>
     </div>
@@ -60,23 +62,23 @@
                 <i class="bx bx-info-circle">
                     <span class="info_text">Hvor mange procent <br> som der er på batteriet <br> på dette tidspunkt.</span>
                 </i>
-                <p class="amount">XX%</p>
+                <p class="amount" th:text="${batteryPercentage + '%'}">XX%</p>
                 <i id="battery_icon"></i>
             </div>
             <div id="BatteryCapacity">
                 <p class="header">Batteri Kapacitet:</p>
                 <br>
                 <i class="bx bx-info-circle">
-                    <span class="info_text">Den optimale batteri <br> kapacitet målt i kWh</span>
+                    <span class="info_text">Batteri kapacitet målt i kWh</span>
                 </i>
-                <p class="amount">XX</p>
+                <p class="amount" th:text="${batteryCapacity}">XX</p>
                 <p class="details">kWh</p>
             </div>
             <div id="ChargeBattery">
                 <p class="header">Ladning af Batteri:</p>
                 <p class="BatteryExplain">Tænd/sluk for 'opladning' af batteri</p>
                 <label class="toggle">
-                    <input type="checkbox">
+                    <input type="checkbox" id="startChargeBattery">
                     <span class="slider"></span>
                 </label>
             </div>
@@ -84,7 +86,7 @@
                 <p class="header">Brug af Batteri:</p>
                 <p class="BatteryExplain">Tænd/sluk for 'brug' af batteri</p>
                 <label class="toggle">
-                    <input type="checkbox">
+                    <input type="checkbox" id="startDischargeBattery">
                     <span class="slider"></span>
                 </label>
             </div>
@@ -100,5 +102,65 @@
     btn.onclick = function() {
         sidebar.classList.toggle('active');
     };
+
+    let state = "[[${batteryState}]]"
+    console.log(state);
+
+
+
+    let dischargeToggle = document.getElementById("startDischargeBattery");
+    let chargeToggle = document.getElementById("startChargeBattery");
+
+    chargeToggle.addEventListener("change", toggleChargeFunction)
+
+    dischargeToggle.addEventListener("change", toggleDischargeFunction)
+
+    async function toggleChargeFunction() {
+        let response;
+        if (chargeToggle.checked === false) {
+            response = await fetch("http://localhost:8080/stopCharge");
+            console.log("Stop charging the battery");
+        } else {
+            if (dischargeToggle.checked === true) {
+                response = await fetch("http://localhost:8080/transitionFromDischargeToCharge");
+                console.log("Discharge is already checked");
+                dischargeToggle.checked = false;
+            } else {
+                response = await fetch("http://localhost:8080/charge");
+                console.log("Just charge battery");
+            }
+            if (!response.ok) {
+                console.log("Something went wrong when changing the battery's charging state");
+            }
+        }
+    }
+
+    async function toggleDischargeFunction() {
+        let response;
+        if (dischargeToggle.checked === false) {
+            response = await fetch("http://localhost:8080/stopBattery");
+            console.log("Stop discharging the battery");
+        } else {
+            if (chargeToggle.checked === true) {
+                response = await fetch("http://localhost:8080/transitionFromChargeToDischarge")
+                console.log("Charge is already checked");
+                chargeToggle.checked = false;
+            } else {
+                response = await fetch("http://localhost:8080/startBattery");
+                console.log("Just discharge the battery");
+            }
+        }
+        if (!response.ok) {
+            console.log("Something went wrong when changing the battery's discharging state");
+        }
+    }
+
+    if (state === "BATTERY_CHARGING") {
+        chargeToggle.checked = true;
+    } else if (state === "ACTIVE") {
+        dischargeToggle.checked = true;
+    }
+
+
 </script>
 </html>

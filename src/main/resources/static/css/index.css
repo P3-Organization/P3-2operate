@@ -226,10 +226,6 @@ h1 {
     text-align: center;
 }
 
-.graph-box strong {
-    font-size: 22px;
-}
-
 /* Værelser */
 .room-grid {
     display: grid;
