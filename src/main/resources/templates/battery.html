@@ -15,7 +15,7 @@
             <li id="btn"><a href="#">Profil</a></li>
             <li><a href="/battery">Batteri</a></li>
             <li><a href="/notifications">Notifikationer</a></li>
-            <li><a href="/roomOverview">Værelser</a></li>
+            <li><a href="/roomoverview">Værelser</a></li>
             <li><a href="/">Hjem</a></li>
         </ul>
     </nav>
@@ -62,23 +62,23 @@
                 <i class="bx bx-info-circle">
                     <span class="info_text">Hvor mange procent <br> som der er på batteriet <br> på dette tidspunkt.</span>
                 </i>
-                <p class="amount">XX%</p>
+                <p class="amount" th:text="${batteryPercentage + '%'}">XX%</p>
                 <i id="battery_icon"></i>
             </div>
             <div id="BatteryCapacity">
                 <p class="header">Batteri Kapacitet:</p>
                 <br>
                 <i class="bx bx-info-circle">
-                    <span class="info_text">Den optimale batteri <br> kapacitet målt i kWh</span>
+                    <span class="info_text">Batteri kapacitet målt i kWh</span>
                 </i>
-                <p class="amount">XX</p>
+                <p class="amount" th:text="${batteryCapacity}">XX</p>
                 <p class="details">kWh</p>
             </div>
             <div id="ChargeBattery">
                 <p class="header">Ladning af Batteri:</p>
                 <p class="BatteryExplain">Tænd/sluk for 'opladning' af batteri</p>
                 <label class="toggle">
-                    <input type="checkbox">
+                    <input type="checkbox" id="startChargeBattery">
                     <span class="slider"></span>
                 </label>
             </div>
@@ -86,7 +86,7 @@
                 <p class="header">Brug af Batteri:</p>
                 <p class="BatteryExplain">Tænd/sluk for 'brug' af batteri</p>
                 <label class="toggle">
-                    <input type="checkbox">
+                    <input type="checkbox" id="startDischargeBattery">
                     <span class="slider"></span>
                 </label>
             </div>
@@ -95,12 +95,150 @@
 
 </body>
 
-<script>
+<script th:inline="javascript">
     let btn = document.querySelector('#btn');
     let sidebar = document.querySelector('.sidebar');
 
     btn.onclick = function() {
         sidebar.classList.toggle('active');
     };
+
+    let state = /*[[${batteryState}]]*/ "";
+    console.log(state);
+
+
+
+    let dischargeToggle = document.getElementById("startDischargeBattery");
+    let chargeToggle = document.getElementById("startChargeBattery");
+
+    chargeToggle.addEventListener("change", toggleChargeFunction)
+
+    dischargeToggle.addEventListener("change", toggleDischargeFunction)
+
+    let csrfToken  = /*[[${_csrf.token}]]*/ "";
+    let csrfHeader = /*[[${_csrf.headerName}]]*/ "";
+
+    async function toggleChargeFunction() {
+        let userResponse;
+        let response;
+        try {
+            if (chargeToggle.checked === false) { // Battery was charging, stop the charging now
+                userResponse = confirm("Vil du stoppe med at oplade batteriet?");
+                if (userResponse) {
+                    response = await fetch("http://localhost:8080/stopCharge", {
+                        method: "POST",
+                        headers: {[csrfHeader]: csrfToken}
+                    });
+                }
+
+            } else {
+                if (dischargeToggle.checked === true) { // Battery is currently discharging, first disable charging, then start charging.
+                    userResponse = confirm("Batteriet er på nuværende tidspunkt i brug. Vil du stoppe batteriet, og starte opladningen i stedet?");
+
+                    if (userResponse) {
+                        response = await fetch("http://localhost:8080/transitionFromDischargeToCharge", {
+                            method: "POST",
+                            headers: { [csrfHeader]: csrfToken }});
+                        dischargeToggle.checked = false;
+                    }
+
+                } else { // Battery is currently idle, start charging
+                    userResponse = confirm("Vil du starte opladningen af batteriet?");
+
+                    if (userResponse)
+                        response = await fetch("http://localhost:8080/charge", {
+                            method: "POST",
+                            headers: { [csrfHeader]: csrfToken }
+                        });
+                }
+
+            }
+            if (!userResponse) { cancelLastToggle(chargeToggle); }
+            else {
+                if (!response.ok) {
+                    alert(`Der opstod en fejl under forsøget på at ændre batteriets tilstand\n
+            HTTP-fejl ${response.status}: ${response.statusText}\n
+            Prøv venligst igen, eller kontakt 2operate.
+            `)
+                    cancelLastToggle(chargeToggle);
+                } else {
+                    alert("Ændring af batteri status var en success!");
+                }
+            }
+        } catch (error) {
+            console.error("Fejl ved ændring af batteriets tilstand:", error);
+
+            alert("Der opstod en fejl under forsøget på at ændre batteriets tilstand. Prøv venligst igen.");
+
+            cancelLastToggle(chargeToggle);
+        }
+    }
+
+    async function toggleDischargeFunction() {
+        let response;
+        let userResponse;
+        try {
+            if (dischargeToggle.checked === false) { // Battery is currently being discharged, stop the discharging.
+                userResponse = confirm("Vil du stoppe med at bruge batteriet?");
+
+                if (userResponse)
+                    response = await fetch("http://localhost:8080/stopBattery", {
+                        method: "POST",
+                        headers: { [csrfHeader]: csrfToken }
+                    });
+            } else {
+                if (chargeToggle.checked === true) { // Battery is currently being charged. Disable charging and start discharging
+                    userResponse = confirm("Batteriet er i gang med at blive opladt. Vil du stoppe opladningen og starte at bruge batteriet?");
+
+                    if (userResponse) {
+                        response = await fetch("http://localhost:8080/transitionFromChargeToDischarge", {
+                            method: "POST",
+                            headers: { [csrfHeader]: csrfToken }
+                        })
+                        chargeToggle.checked = false;
+                    }
+
+                } else {
+                    userResponse = confirm("Vil du starte med at bruge batteriet?");
+
+                    if (userResponse)
+                        response = await fetch("http://localhost:8080/startBattery", { // Battery is currently idle. Start discharging.
+                            method: "POST",
+                            headers: { [csrfHeader]: csrfToken }
+                        });
+                }
+            }
+            if (!userResponse) { cancelLastToggle(dischargeToggle); }
+            else {
+                if (!response.ok) {
+                    alert(`Der opstod en fejl under forsøget på at ændre batteriets tilstand\n
+            HTTP-fejl ${response.status}: ${response.statusText}\n
+            Prøv venligst igen, eller kontakt 2operate.
+            `)
+                    cancelLastToggle(dischargeToggle);
+                } else {
+                    alert("Ændring af batteri status var en success!");
+                }
+            }
+        } catch (error) {
+            console.error("Fejl ved ændring af batteriets tilstand:", error);
+
+            alert("Der opstod en fejl under forsøget på at ændre batteriets tilstand. Prøv venligst igen.");
+
+            cancelLastToggle(chargeToggle);
+        }
+    }
+
+    function cancelLastToggle(toggle) {
+        toggle.checked = toggle.checked !== true;
+    }
+
+    if (state === "BATTERY_CHARGING") {
+        chargeToggle.checked = true;
+    } else if (state === "ACTIVE") {
+        dischargeToggle.checked = true;
+    }
+
+
 </script>
 </html>

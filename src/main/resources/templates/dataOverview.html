@@ -15,7 +15,7 @@
             <li id="btn"><a href="#">Profil</a></li>
             <li><a href="/battery">Batteri</a></li>
             <li><a href="/notifications">Notifikationer</a></li>
-            <li><a href="/roomOverview">Værelser</a></li>
+            <li><a href="/roomoverview">Værelser</a></li>
             <li><a href="/">Hjem</a></li>
         </ul>
     </nav>
@@ -53,64 +53,312 @@
     </div>
 
     <!--Code for this page starts in this <div> seen below-->
-    <h1>Data for Værelse:</h1>
+    <h1 th:text="|Data for Værelse: ${roomName}|"></h1>
     <div class="data-main-content">
-        <div class="data-graphs">
-        </div>
+        <div class="data-graphs"></div>
         <div class="data-grid">
             <div id="Humidity">
                 <i id="info_icon" class="bx bx-info-circle">
-                    <span class="info_text">Info Tekst</span>
+                    <span class="info_text">Det gennemsnintlige resultat <br>
+                                            af fugt målt over den valgte <br>
+                                            tidsperiode. Dette målning er <br>
+                                            lavet med en M5Stack Atom Lite <br>
+                                            sensor, som er en IoT enhed som <br>
+                                            sender et signal ud til målning <br>
+                                            af både fugt og temperatur, hvert <br>
+                                            minut til en computer via WI-FI</span>
                 </i>
-                <p class="number" th:text="${humidity}"></p>
+
+                <p class="number" id="humidityNumber" style="color: #010180" th:text="${humidity}"></p>
                 <p class="name">Fugt Måling</p>
             </div>
             <div id="HOAHumidity">
                 <i class="bx bx-info-circle">
-                    <span class="info_text">Info Tekst</span>
+                    <span class="info_text">Det gennemsnitlige resultat af <br>
+                                            HOA-målningen af fugt. <br>
+                                            HOA-målningen er en lille sugle mere <br>
+                                            nøjagtig. Denne målingsmetode kommer <br>
+                                            fra en Sonoff Zigbee sensor som måler <br>
+                                            fugten i rummet. Den sendes ud via <br>
+                                            Zigbee til en lille Raspberry PI server med <br>
+                                            Home Assistance, som videresender dataen <br>
+                                            til en database på computerens server</span>
                 </i>
-                <p class="number" th:text="${hoaHumidity}"></p>
+
+                <p class="number" id="hoaHumidityNumber"style="color: #80017f" th:text="${hoaHumidity}"></p>
                 <p class="name">HOA Fugt</p>
             </div>
             <div id="Temperature">
                 <i class="bx bx-info-circle">
-                    <span class="info_text">Info Tekst</span>
+                    <span class="info_text">Det gennemsnintlige resultat <br>
+                                            af temperaturen målt over den valgte <br>
+                                            tidsperiode. Dette målning er <br>
+                                            lavet med en M5Stack Atom Lite <br>
+                                            sensor, som er en IoT enhed som <br>
+                                            sender et signal ud til målning <br>
+                                            af både fugt og temperatur, hvert <br>
+                                            minut til en computer via WI-FI</span>
                 </i>
-                <p class="number" th:text="${temperature}">XX</p>
+                <p class="number" id="temperatureNumber" style="color: #f90d0d" th:text="${temperature}">XX</p>
                 <p class="name">Temperatur Måling</p>
             </div>
             <div id="HOATemperature">
                 <i class="bx bx-info-circle">
-                    <span class="info_text">Info Tekst</span>
+                    <span class="info_text">Det gennemsnitlige resultat af <br>
+                                            HOA-målningen af temperaturen. <br>
+                                            HOA-målningen er en lille sugle mere <br>
+                                            nøjagtig. Denne målingsmetode kommer <br>
+                                            fra en Sonoff Zigbee sensor som måler <br>
+                                            fugten i rummet. Den sendes ud via <br>
+                                            Zigbee til en lille Raspberry PI server med <br>
+                                            Home Assistance, som videresender dataen <br>
+                                            til en database på computerens server</span>
                 </i>
-                <p class="number" th:text="${hoaTemperature}">>XX</p>
+                <p class="number" id="hoaTemperatureNumber" style="color: #ffa701" th:text="${hoaTemperature}">>XX</p>
                 <p class="name">HOA Temperatur</p>
             </div>
-            <div id="SignalTemperature">
-                <i class="bx bx-info-circle">
-                    <span class="info_text">Info Tekst</span>
-                </i>
-                <p class="number">XX</p>
-                <p class="name">Signal Temperatur</p>
-            </div>
-            <div id="RoomPrice">
-                <i class="bx bx-info-circle">
-                    <span class="info_text">Info Tekst</span>
-                </i>
-                <p class="number">XX</p>
-                <p class="name">Samlet Pris på Værelse</p>
-            </div>
+        </div>
+        <div>
+            <p class="Header" style="font-weight: bold" >Pump:</p>
+            <p class="Usability">Turn the pump on/off for this room</p>
+            <label class="toggle">
+                <input type="checkbox" id="pumpToggle">
+                <span class="slider"></span>
+            </label>
         </div>
     </div>
 
 </body>
 
-<script>
-    let btn = document.querySelector('#btn');
-    let sidebar = document.querySelector('.sidebar');
+<!-- Resources -->
+<script src="https://cdn.amcharts.com/lib/5/index.js"></script>
+<script src="https://cdn.amcharts.com/lib/5/xy.js"></script>
+<script src="https://cdn.amcharts.com/lib/5/themes/Animated.js"></script>
+<script src="https://cdn.amcharts.com/lib/5/themes/ResponsiveMax.js"></script>
+<script src="https://cdn.amcharts.com/lib/5/themes/Adaptive.js"></script>
+<script th:inline="javascript">
+    //Timer, Minutter, Sekunder, Millisekunder
+    const GRAPH_START_DATE_ZOOM = 24 * 60 * 60 * 1000
+
+    let btn = document.getElementById("btn");
+    let sidebar = document.getElementsByClassName("sidebar");
+    let csrfToken  = /*[[${_csrf.token}]]*/ "";
+    let csrfHeader = /*[[${_csrf.headerName}]]*/ "";
+
+    let state = /*[[${actuatorState}]]*/ ""
+    let roomId = /*[[${roomId}]]*/ ""
+    let pumpToggle = document.getElementById("pumpToggle")
+    console.log(state)
+    if (state === "ACTIVE"){
+        pumpToggle.checked = true
+    }else if(state === "IDLE"){
+        console.log("IDLE")
+        pumpToggle.checked = false
+    }
+
+    pumpToggle.addEventListener("change", async function() {
+        let response;
+        let userResponse;
+        try {
+            if(pumpToggle.checked){
+                userResponse = confirm("Vil du starte pumpen?");
+                if (userResponse)
+                    response = await fetch("/api/v1/rooms/"+roomId+"/pump/start", {
+                        method: 'POST',
+                        headers: { [csrfHeader]: csrfToken }
+                    })
+            } else if(!pumpToggle.checked){
+                userResponse = confirm("Vil du stoppe pumpen?");
+                if (userResponse)
+                    response = await fetch("/api/v1/rooms/"+roomId+"/pump/stop", {
+                        method: 'POST',
+                        headers: { [csrfHeader]: csrfToken }
+                    })
+            }
+            if (!userResponse) {
+                cancelLastToggle(pumpToggle);
+            } else {
+                if (!response.ok) {
+                    alert(`Der opstod en fejl under forsøget på at ændre pumpens tilstand\n
+                        HTTP-fejl ${response.status}: ${response.statusText}\n
+                        Prøv venligst igen, eller kontakt 2operate.`)
+                    cancelLastToggle(pumpToggle);
+                } else {
+                    alert("Ændring af pumpe status var en success!");
+                }
+            }
+        } catch (error) {
+            console.error("Fejl ved ændring af pumpens tilstand:", error);
+
+            alert("Der opstod en fejl under forsøget på at ændre pumpens tilstand. Prøv venligst igen.");
+
+            cancelLastToggle(pumpToggle);
+        }
+
+    });
+
+    function cancelLastToggle(toggle) {
+        toggle.checked = toggle.checked !== true;
+    }
+
+    let humidityP = document.getElementById("humidityNumber")
+    let hoaHumidityP = document.getElementById("hoaHumidityNumber")
+    let temperatureP = document.getElementById("temperatureNumber")
+    let hoaTemperatureP = document.getElementById("hoaTemperatureNumber")
+
+    let data = /*[[${recordings}]]*/ []
+    data = data.map(function (r) {
+        return {
+            time: new Date(r.time).getTime(),
+            humidity: r.humidity,
+            hoaHumidity: r.hoaHumidity,
+            temperature: r.temperature,
+            hoaTemperature: r.hoaTemperature
+        };
+    });
+    data.sort(function (a, b) { return a.time - b.time; });
 
     btn.onclick = function() {
         sidebar.classList.toggle('active');
     };
+
+    am5.ready(function(){
+        //creating root and chart
+        let root = am5.Root.new(document.querySelector('.data-graphs'));
+
+        root.setThemes([
+            am5themes_Animated.new(root),
+            am5themes_Adaptive.new(root, {baseColor: 0x4150a0, baseColor2: 0xf0825a, count: 10, mapShade: true, keepContrast: true}),
+            am5themes_ResponsiveMax.new(root)
+        ])
+
+        //setting the background color to be white
+        root.container.set("background", am5.Rectangle.new (root, {
+            fill: am5.color(0xffffff),
+            fillOpacity: 1
+        }));
+
+        let chart = root.container.children.push(am5xy.XYChart.new(root, {
+            panX: true, //drag the plot sideways
+            panY: true, //drag the plot up/down
+            wheelY: "zoomX", //the mouse wheel zooms
+            layout: root.verticalLayout,
+            pinchZoomX: true //pinch zoom on touch screens
+        }));
+
+        //creating the y-axis
+        let yAxis = chart.yAxes.push(am5xy.ValueAxis.new(root, {
+            maxDeviation: 1, //pan or zoom out to a whole visible range
+            renderer: am5xy.AxisRendererY.new (root, {
+                pan: "zoom" //drag along the axis labels to zoom the axis in and out
+            })
+        }));
+
+        //creating the x-axis
+        let xAxis = chart.xAxes.push(am5xy.DateAxis.new(root, {
+            //zoomed out, the minutes are combined into longer periods, so fewer points are drawn
+            groupData: true,
+            maxDeviation: 0.5,
+            baseInterval: {timeUnit: "minute", count: 1}, //one data point per minute
+            renderer: am5xy.AxisRendererX.new (root, {
+                minGridDistance: 60,
+                pan: "zoom",
+                minorGridEnabled: true
+            })
+        }));
+
+
+        //creating lines making the line chart
+        function CreateSeries(name, field, color) {
+            let series = chart.series.push(am5xy.LineSeries.new(root, {
+                name: name,
+                xAxis: xAxis,
+                yAxis: yAxis,
+                valueYField: field,
+                valueXField: "time",
+                stroke: am5.color(color),
+                fill: am5.color(color),
+                tooltip: am5.Tooltip.new(root, {
+                    pointerOrientation: "horizontal",
+                    labelText: "[bold]{name}[/]\n{valueX.formatDate()}: {valueY}" //series name becomes bold, with the date and value below
+                })
+            }));
+            series.strokes.template.set("strokeWidth", 2);
+            series.events.on("over", (ev) => {
+                console.log(ev.target.dataItem.dataContext)
+            })
+            series.bullets.push(function () {
+                let circle = am5.Circle.new(root, {
+                    radius: 1,
+                    fill: series.get("fill"),
+                    cursorOverStyle: "pointer"
+                });
+
+                circle.events.on("click", function (ev) {
+                    let row = ev.target.dataItem.dataContext;
+                    humidityP.textContent = row.humidity;
+                    if (row.hoaHumidity != null){
+                        hoaHumidityP.textContent = row.hoaHumidity;
+                    }else {
+                        hoaHumidityP.textContent = "0"
+                    }
+                    if (row.hoaTemperature != null){
+                        hoaTemperatureP.textContent = row.hoaTemperature;
+                    }else {
+                        hoaTemperatureP.textContent = "0";
+                    }
+                    temperatureP.textContent = row.temperature;
+                });
+
+                return am5.Bullet.new(root, { sprite: circle });
+            });
+            series.data.setAll(data);
+            return series;
+        }
+        let serieshumidity = CreateSeries("Fugt", "humidity", 0x000080);
+        let seriesHOAhumidity = CreateSeries("HOA Fugt", "hoaHumidity", 0x800080);
+        let seriestemperature = CreateSeries("Temperatur", "temperature", 0xFF0000);
+        let seriesHOAtemperature= CreateSeries("HOA Temperatur", "hoaTemperature", 0xFFA500);
+
+
+        let legend = chart.children.push(am5.Legend.new(root, {}));
+        legend.data.setAll(chart.series.values);
+
+        serieshumidity.events.once("datavalidated", function () {
+            if(data.length === 0){
+                return
+            }
+            let endDate = new Date(data[data.length - 1].time)
+            let firstDate = new Date(endDate.getTime() - GRAPH_START_DATE_ZOOM);
+            xAxis.zoomToDates(firstDate, endDate, 0);
+
+        });
+
+        //adding a curser
+        chart.set("cursor", am5xy.XYCursor.new (root, {
+            behavior: "none", //dragging the plot instead of choosing a range
+            xAxis: xAxis //the cursor snaps to the time axis's cells, one per point
+        }));
+
+        xAxis.set("tooltip", am5.Tooltip.new(root, {})); //cursor shows time
+        yAxis.set("tooltip", am5.Tooltip.new(root, {})); //cursor shows value
+
+        let scrollbarX = am5.Scrollbar.new(root, {
+            orientation: "horizontal",
+            marginTop: 10,
+            marginBottom: 15,
+            marginLeft: 10,
+            marginRight: 10
+        });
+        chart.set("scrollbarX", scrollbarX);
+        // Accessibility: keyboard and screen reader support
+        // https://docs.amcharts.com/v5/concepts/accessibility/
+        chart.setAll({
+            focusable: true, // Tab reaches the chart, and a screen reader names it
+            ariaLabel: "Graf over data for dette rum"
+        });
+
+    }); // end am5.ready()
+
 </script>
 </html>

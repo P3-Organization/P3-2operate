@@ -81,7 +81,6 @@
                 </div>
                 <div id="graphView" class="graph-view" hidden>
                     <div class="graph-box">
-                        <strong>Grafer</strong>
                     </div>
                 </div>
             </section>
@@ -90,30 +89,30 @@
         <section class="home-panel home-rooms">
             <h2>Værelser</h2>
             <div class="room-grid">
-                <a class="room-tile" data-room="St (Køkken)">St (Køkken)</a>
-                <a class="room-tile" data-room="Syd Fløj">Syd Fløj</a>
-                <a class="room-tile" data-room="Hall S.">Hall S.</a>
-                <a class="room-tile" data-room="Hall N.">Hall N.</a>
-                <a class="room-tile" data-room="Rest S.">Rest S.</a>
-                <a class="room-tile" data-room="Rest N.">Rest N.</a>
-                <a class="room-tile" data-room="Fjordstuen">Fjordstuen</a>
-                <a class="room-tile" data-room="61">61</a>
-                <a class="room-tile" data-room="62">62</a>
-                <a class="room-tile" data-room="63">63</a>
-                <a class="room-tile active" data-room="64">64</a>
-                <a class="room-tile" data-room="50">50</a>
-                <a class="room-tile" data-room="49">49</a>
+                <a class="room-tile" data-room="12">St (Køkken)</a>
+                <a class="room-tile" data-room="13">Syd Fløj</a>
+                <a class="room-tile" data-room="3">Hall S.</a>
+                <a class="room-tile" data-room="2">Hall N.</a>
+                <a class="room-tile" data-room="5">Rest S.</a>
+                <a class="room-tile" data-room="4">Rest N.</a>
+                <a class="room-tile" data-room="1">Fjordstuen</a>
+                <a class="room-tile" data-room="8">61</a>
+                <a class="room-tile" data-room="9">62</a>
+                <a class="room-tile" data-room="10">63</a>
+                <a class="room-tile active" data-room="11">64</a>
+                <a class="room-tile" data-room="7">50</a>
+                <a class="room-tile" data-room="6">49</a>
 
                 <div class="room-quick">
                     <span class="room-quick-title">Hurtige data fra værelse: <strong id="quickRoom">64</strong></span>
                     <div class="room-quick-values">
                         <div class="quick-value">
-                            <span>XX</span>
+                            <span id="quickTemperature">XX</span>
                             <small>Temperatur</small>
                         </div>
                         <div class="quick-value">
-                            <span>XX</span>
-                            <small>El (kWh)</small>
+                            <span id="quickHumidity">XX</span>
+                            <small>Fugtighed</small>
                         </div>
                     </div>
                 </div>
@@ -122,7 +121,9 @@
     </div>
 </main>
 
-<script>
+
+
+<script th:inline="javascript">
     let btn = document.querySelector('#btn');
     let sidebar = document.querySelector('.sidebar');
 
@@ -138,6 +139,14 @@
         elforbrug:  { label: "EL forbrug", unit: "kWh" },
         elpris:     { label: "EL pris",    unit: "kr/kWh" }
     };
+
+    const widgetData = {
+        batteri: /*[[${batteryLevel}]]*/ "N/A",
+        fugtighed: /*[[${averageHumidity}]]*/ "N/A",
+        temperatur: /*[[${averageTemperature}]]*/ "N/A",
+        elforbrug: /*[[${consumptionInKwh}]]*/ "N/A",
+        elpris: /*[[${currentHourPriceDKK}]]*/ "N/A"
+    }
 
     const storageKey = "homeWidgetTiles";
     let selected = JSON.parse(localStorage.getItem(storageKey) || "null") || ["batteri", "fugtighed", "temperatur", "elforbrug", "elpris"];
@@ -156,9 +165,12 @@
             tile.className = "widget-tile";
             tile.innerHTML =
                 '<button class="tile-remove" title="Fjern">&times;</button>' +
-                '<strong></strong><div class="tile-value">XX</div><span class="tile-unit"></span>';
+                '<strong></strong><div class="tile-value"></div><span class="tile-unit"></span>';
             tile.querySelector("strong").textContent = t.label;
             tile.querySelector(".tile-unit").textContent = t.unit;
+
+            tile.querySelector(".tile-value").textContent = widgetData[key] ?? "XX";
+
             tile.querySelector(".tile-remove").addEventListener("click", () => {
                 selected.splice(index, 1);
                 saveSelected();
@@ -198,11 +210,17 @@
 
     renderWidget();
 
+    let roomData = {};
+    loadAllRooms();
+
+
+
     // Hurtig data for det værelse musen står over
-    const quickRoom = document.getElementById("quickRoom");
     document.querySelectorAll(".room-tile[data-room]").forEach(tile => {
         tile.addEventListener("mouseenter", () => {
-            quickRoom.textContent = tile.dataset.room;
+
+            const roomId = Number(tile.dataset.room); // Convert string to number id
+            showRoomData(roomId);
             document.querySelectorAll(".room-tile").forEach(t => t.classList.remove("active"));
             tile.classList.add("active");
         });
@@ -231,6 +249,158 @@
             setMode(btn.dataset.mode);
         });
     });
+
+    async function loadAllRooms() {
+        try {
+            const response = await fetch("/api/v1/rooms/measurements");
+
+            if (!response.ok) {
+                throw new Error("Failed to fetch room data");
+            }
+
+            const rooms = await response.json();
+
+            roomData = Object.fromEntries(
+                rooms.map(room => [room.roomId, room])
+            );
+
+        } catch (error) {
+            console.error("Error loading rooms:", error);
+        }
+    }
+
+    function showRoomData(roomId) {
+        const data = roomData[roomId];
+
+        document.getElementById("quickRoom").textContent = data.roomName ?? "N/A";
+
+        document.getElementById("quickTemperature").textContent = data.temperature.toFixed(1) ?? "N/A";
+        document.getElementById("quickHumidity").textContent = data.humidity.toFixed(1) ?? "N/A";
+    }
 </script>
 </body>
+<!-- Resources for the graph-->
+<script src="https://cdn.amcharts.com/lib/5/index.js"></script>
+<script src="https://cdn.amcharts.com/lib/5/xy.js"></script>
+<script src="https://cdn.amcharts.com/lib/5/themes/Animated.js"></script>
+<script src="https://cdn.amcharts.com/lib/5/themes/ResponsiveMax.js"></script>
+<script src="https://cdn.amcharts.com/lib/5/themes/Adaptive.js"></script>
+<!-- Script code for the graph -->
+<script th:inline="javascript">
+    //Dage. Timer, Minutter, Sekunder, Millisekunder
+    const GRAPH_START_DATE_ZOOM = 7 * 24 * 60 * 60 * 1000
+
+    let data = /*[[${consumptionDTOs}]]*/ []
+    data = data.map(function (r) {
+        return {
+            date: new Date(r.date).getTime(),
+            kwh: r.kwh,
+            kr: r.kr,
+            minKr: r.min_kr,
+        };
+    });
+    am5.ready(function(){
+        //creating root and chart
+        let root = am5.Root.new(document.querySelector(".graph-box"));
+
+        root.setThemes([
+            am5themes_Animated.new(root),
+            am5themes_Adaptive.new(root, {baseColor: 0x4150a0, baseColor2: 0xf0825a, count: 10, mapShade: true, keepContrast: true}),
+            am5themes_ResponsiveMax.new(root)
+        ])
+
+        //setting the background color to be white
+        root.container.set("background", am5.Rectangle.new (root, {
+            fill: am5.color(0xffffff),
+            fillOpacity: 1
+        }));
+
+        let chart = root.container.children.push(am5xy.XYChart.new(root, {
+            panX: true, //drag the plot sideways
+            panY: true, //drag the plot up/down
+            wheelY: "zoomX", //the mouse wheel zooms
+            layout: root.verticalLayout,
+            pinchZoomX: true //pinch zoom on touch screens
+        }));
+
+        //creating the y-axis
+        let yAxis = chart.yAxes.push(am5xy.ValueAxis.new(root, {
+            maxDeviation: 1, //pan or zoom out to a whole visible range
+            renderer: am5xy.AxisRendererY.new (root, {
+                pan: "zoom" //drag along the axis labels to zoom the axis in and out
+            })
+        }));
+
+        //creating the x-axis
+        let xAxis = chart.xAxes.push(am5xy.DateAxis.new(root, {
+            groupData: true,
+            maxDeviation: 0.5,
+            baseInterval: {timeUnit: "day", count: 1},
+            renderer: am5xy.AxisRendererX.new (root, {
+                minGridDistance: 60,
+                pan: "zoom",
+                minorGridEnabled: true
+            })
+        }));
+
+        //creating lines making the line chart
+        function CreateSeries(name, field, color) {
+            var series = chart.series.push(am5xy.LineSeries.new(root, {
+                name: name,
+                xAxis: xAxis,
+                yAxis: yAxis,
+                valueYField: field,
+                valueXField: "date",
+                stroke: am5.color(color),
+                fill: am5.color(color),
+                tooltip: am5.Tooltip.new(root, {
+                    pointerOrientation: "horizontal",
+                    labelText: "[bold]{name}[/]\n{valueX.formatDate()}: {valueY}" //series name becomes bold, with the date and value below
+                })
+            }));
+            series.strokes.template.set("strokeWidth", 2); //2px lines
+            series.data.setAll(data);
+            return series;
+        }
+        var kwh = CreateSeries("kWh brugt for dagen", "kwh", 0x000080);
+        var totalKr = CreateSeries("Kr betalt for strøm", "kr", 0x800080);
+        var minKr = CreateSeries("Minimum antal kr der kunne være betalt", "minKr", 0xFFA500);
+
+        let legend = chart.children.push(am5.Legend.new(root, {}));
+        legend.data.setAll(chart.series.values);
+
+        kwh.events.once("datavalidated", function (){
+            var lastDate = new Date(data[data.length - 1].date);
+            var firstDate = new Date(lastDate.getTime() - GRAPH_START_DATE_ZOOM)
+            xAxis.zoomToDates(firstDate, lastDate);
+        });
+
+        //adding a curser
+        chart.set("cursor", am5xy.XYCursor.new (root, {
+            behavior: "none", //dragging the plot instead of choosing a range
+            xAxis: xAxis //the cursor snaps to the time axis's cells, one per point
+        }));
+
+        xAxis.set("tooltip", am5.Tooltip.new(root, {})); //cursor shows time
+        yAxis.set("tooltip", am5.Tooltip.new(root, {})); //cursor shows value
+
+        let scrollbarX = am5.Scrollbar.new(root, {
+            orientation: "horizontal",
+            marginTop: 10,
+            marginBottom: 15,
+            marginLeft: 10,
+            marginRight: 10
+        });
+        chart.set("scrollbarX", scrollbarX);
+
+        // Accessibility: keyboard and screen reader support
+        // https://docs.amcharts.com/v5/concepts/accessibility/
+        chart.setAll({
+            focusable: true, // Tab reaches the chart, and a screen reader names it
+            ariaLabel: "Area chart of visits per minute over about eight hours, opening on the latest hour. The area has too many points to step through with the keyboard"
+        });
+
+    }); // end am5.ready()
+
+</script>
 </html>

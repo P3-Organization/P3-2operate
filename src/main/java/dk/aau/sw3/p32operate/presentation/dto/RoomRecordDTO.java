@@ -4,7 +4,6 @@ import java.time.LocalDateTime;
 
 public record RoomRecordDTO(
         Integer id,
-        RoomDTO room,
         LocalDateTime time,
         Double humidity,
         Double hoaHumidity,

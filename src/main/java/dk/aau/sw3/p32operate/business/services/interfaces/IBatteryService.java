@@ -17,4 +17,7 @@ public interface IBatteryService {
 
     void stopCharging(Battery battery);
     void stopCharging(int id);
+
+    void transitionFromChargingToDischarging(int id);
+    void transitionFromDischargingToCharging(int id);
 }

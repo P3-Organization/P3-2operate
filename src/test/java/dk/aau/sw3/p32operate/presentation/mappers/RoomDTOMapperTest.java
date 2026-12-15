@@ -45,7 +45,7 @@ public class RoomDTOMapperTest {
         room.setRecords(roomRecords);
 
         RoomDTO roomDTO = roomMapper.mapToRoomDTO(room);
-        RoomRecordDTO roomRecordDTO = recordMapper.mapToRoomRecordDTO(roomRecord, roomDTO);
+        RoomRecordDTO roomRecordDTO = recordMapper.mapToRoomRecordDTO(roomRecord);
         assertThat(roomDTO.roomId()).isEqualTo(1);
         assertThat(roomDTO.roomName()).isEqualTo("Test room");
         assertThat(roomDTO.roomRecordDTOS().getFirst()).isEqualTo(roomRecordDTO);

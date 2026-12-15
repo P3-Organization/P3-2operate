@@ -38,24 +38,7 @@ public class Controller {
         this.roomMapper = roomMapper;
     }
 
-    @GetMapping("/startBattery")
-    public void message() {
-        batteryService.start(14);
 
-    }
-    @GetMapping("/stopBattery")
-    public void stop() {
-        batteryService.stop(14);
-
-    }
-    @GetMapping("/charge")
-    public void charge() {
-        batteryService.startCharging(14);
-    }
-    @GetMapping("/stopCharge")
-    public void stopCharge() {
-        batteryService.stopCharging(14);
-    }
 
     @GetMapping("/startPump")
     public void startPump() {
