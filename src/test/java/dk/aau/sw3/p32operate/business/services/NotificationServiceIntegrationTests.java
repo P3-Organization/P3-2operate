@@ -7,7 +7,10 @@ import dk.aau.sw3.p32operate.business.models.NotificationType;
 import dk.aau.sw3.p32operate.business.models.UserNotification;
 import dk.aau.sw3.p32operate.dataAccess.entities.UserEntity;
 import dk.aau.sw3.p32operate.dataAccess.repositories.IUsersRepository;
-import dk.aau.sw3.p32operate.business.models.NotificationType;
+import dk.aau.sw3.p32operate.business.exceptions.InvalidNotificationException;
+import dk.aau.sw3.p32operate.business.exceptions.NotificationNotFoundException;
+
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,6 +21,7 @@ import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.context.annotation.Import;
 
 import java.util.List;
+import java.util.Arrays;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -242,11 +246,23 @@ public class NotificationServiceIntegrationTests {
 
         flushAndClear();
 
+        // User 1 has read the notification.
         assertThat(notificationService.getReadNotifications(user1.getId()))
                 .hasSize(1);
 
+        assertThat(notificationService.getUnreadNotifications(user1.getId()))
+                .isEmpty();
+
+        // User 2 has not read the notification.
+        assertThat(notificationService.getReadNotifications(user2.getId()))
+                .isEmpty();
+
         assertThat(notificationService.getUnreadNotifications(user2.getId()))
                 .hasSize(1);
+
+        // User 3 has not read the notification.
+        assertThat(notificationService.getReadNotifications(user3.getId()))
+                .isEmpty();
 
         assertThat(notificationService.getUnreadNotifications(user3.getId()))
                 .hasSize(1);
@@ -320,4 +336,70 @@ public class NotificationServiceIntegrationTests {
 
         assertThat(notificationService.getReadNotifications(user1.getId())).hasSize(2);
     }
+
+
+@Test
+void testRejectNullNotification() {
+
+    assertThatThrownBy(() ->
+            notificationService.sendToUser(
+                    null,
+                    user1.getId()
+            )
+    )
+            .isInstanceOf(InvalidNotificationException.class)
+            .hasMessage("Notification is required");
+}
+
+@Test
+void testRejectEmptyRecipientList() {
+
+    assertThatThrownBy(() ->
+            notificationService.sendToUsers(
+                    createNotification(),
+                    List.of()
+            )
+    )
+            .isInstanceOf(InvalidNotificationException.class);
+}
+
+@Test
+void testRejectNullRecipient() {
+
+    assertThatThrownBy(() ->
+            notificationService.sendToUsers(
+                    createNotification(),
+                    Arrays.asList(user1.getId(), null)
+            )
+    )
+            .isInstanceOf(InvalidNotificationException.class);
+}
+
+@Test
+void testCannotMarkAnotherUsersNotificationAsRead() {
+
+    notificationService.sendToUser(
+            createNotification(),
+            user1.getId()
+    );
+
+    flushAndClear();
+
+    Integer notificationId =
+            notificationService.getNotifications(user1.getId())
+                    .getFirst()
+                    .getNotification()
+                    .getId();
+
+    assertThatThrownBy(() ->
+            notificationService.markAsRead(
+                    user2.getId(),
+                    notificationId
+            )
+    )
+            .isInstanceOf(NotificationNotFoundException.class)
+            .hasMessage("Notification not found");
+}
+
+
 }

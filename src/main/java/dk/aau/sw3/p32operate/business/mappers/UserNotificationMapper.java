@@ -14,26 +14,18 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Component
-public class UserNotificationMapper
-        implements IUserNotificationMapper {
+public class UserNotificationMapper implements IUserNotificationMapper {
 
     private final INotificationMapper notificationMapper;
 
-    public UserNotificationMapper(
-            INotificationMapper notificationMapper
-    ) {
+    public UserNotificationMapper(INotificationMapper notificationMapper) {
         this.notificationMapper = notificationMapper;
     }
 
     @Override
-    public UserNotification mapFromEntityToUserNotification(
-            UserNotificationEntity entity
-    ) {
+    public UserNotification mapFromEntityToUserNotification(UserNotificationEntity entity) {
 
-        Notification notification =
-                notificationMapper.mapFromEntityToNotification(
-                        entity.getNotification()
-                );
+        Notification notification = notificationMapper.mapFromEntityToNotification(entity.getNotification());
 
         return new UserNotification(
                 entity.getId().getUserId(),
@@ -44,22 +36,18 @@ public class UserNotificationMapper
     }
 
     @Override
-    public List<UserNotification>
-    mapFromMultipleEntitiesToUserNotifications(
+    public List<UserNotification> mapFromMultipleEntitiesToUserNotifications(
             List<UserNotificationEntity> entities
     ) {
 
-        List<UserNotification> userNotifications =
-                new ArrayList<>();
+        List<UserNotification> userNotifications = new ArrayList<>();
 
         if (entities == null) {
             return userNotifications;
         }
 
         for (UserNotificationEntity entity : entities) {
-            userNotifications.add(
-                    mapFromEntityToUserNotification(entity)
-            );
+            userNotifications.add(mapFromEntityToUserNotification(entity)   );
         }
 
         return userNotifications;

@@ -8,5 +8,9 @@ public interface IUserService {
     boolean createUser(String username, String rawPassword, String email, String phoneNumber);
     boolean createUser(String username, String rawPassword, String email, String phoneNumber, String role);
     List<User> getAllUsers();
+
+    Long getUserIdByUsername(String username);
 }
+
+
 

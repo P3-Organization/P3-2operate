@@ -4,6 +4,7 @@ import dk.aau.sw3.p32operate.business.models.UserNotification;
 import dk.aau.sw3.p32operate.business.services.interfaces.INotificationService;
 import dk.aau.sw3.p32operate.presentation.dto.NotificationDTO;
 import dk.aau.sw3.p32operate.presentation.mappers.interfaces.INotificationDTOMapper;
+import dk.aau.sw3.p32operate.business.services.interfaces.IUserService;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,21 +14,24 @@ import org.springframework.web.server.ResponseStatusException;
 import java.security.Principal;
 import java.util.List;
 import java.util.Map;
-import java.util.NoSuchElementException;
+
 
 @RestController
-@RequestMapping("/api/notifications")
+@RequestMapping("/api/v1/notifications")
 public class NotificationController {
 
     private final INotificationService notificationService;
     private final INotificationDTOMapper notificationDTOMapper;
+    private final IUserService userService;
 
     public NotificationController(
             INotificationService notificationService,
-            INotificationDTOMapper notificationDTOMapper
+            INotificationDTOMapper notificationDTOMapper,
+            IUserService userService
     ) {
         this.notificationService = notificationService;
         this.notificationDTOMapper = notificationDTOMapper;
+        this.userService = userService;
     }
 
     // Retrieve notifications
@@ -117,19 +121,9 @@ public class NotificationController {
             );
         }
 
-        return notificationService.getUserIdByUsername(
+        return userService.getUserIdByUsername(
                 principal.getName()
         );
     }
 
-    // Handle missing notifications
-
-    @ExceptionHandler(NoSuchElementException.class)
-    public ResponseEntity<Map<String, String>> handleNotFound(
-            NoSuchElementException exception
-    ) {
-
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(Map.of("message", exception.getMessage()));
-    }
 }

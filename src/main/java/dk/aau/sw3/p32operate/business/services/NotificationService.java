@@ -1,5 +1,6 @@
 package dk.aau.sw3.p32operate.business.services;
 
+
 import dk.aau.sw3.p32operate.business.mappers.interfaces.INotificationMapper;
 import dk.aau.sw3.p32operate.business.mappers.interfaces.IUserNotificationMapper;
 import dk.aau.sw3.p32operate.business.models.Notification;
@@ -12,6 +13,10 @@ import dk.aau.sw3.p32operate.dataAccess.entities.UserEntity;
 import dk.aau.sw3.p32operate.dataAccess.entities.UserNotificationEntity;
 import dk.aau.sw3.p32operate.dataAccess.entities.UserNotificationId;
 
+import dk.aau.sw3.p32operate.business.exceptions.InvalidNotificationException;
+import dk.aau.sw3.p32operate.business.exceptions.NotificationNotFoundException;
+import dk.aau.sw3.p32operate.business.exceptions.RoomNotFoundException;
+
 import dk.aau.sw3.p32operate.dataAccess.repositories.INotificationRepository;
 import dk.aau.sw3.p32operate.dataAccess.repositories.IUserNotificationRepository;
 import dk.aau.sw3.p32operate.dataAccess.repositories.IUsersRepository;
@@ -23,7 +28,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.Set;
 
 @Service
@@ -54,7 +58,7 @@ public class NotificationService implements INotificationService {
         this.userNotificationMapper = userNotificationMapper;
     }
 
-    // Send notification to one user
+
 
     @Override
     public void sendToUser(
@@ -63,7 +67,7 @@ public class NotificationService implements INotificationService {
     ) {
 
         if (userId == null) {
-            throw new IllegalArgumentException(
+            throw new InvalidNotificationException(
                     "User ID is required"
             );
         }
@@ -71,7 +75,7 @@ public class NotificationService implements INotificationService {
         sendToUsers(notification, List.of(userId));
     }
 
-    // Send notification to multiple users
+
 
     @Override
     public void sendToUsers(
@@ -82,8 +86,8 @@ public class NotificationService implements INotificationService {
         if (userIds == null || userIds.isEmpty()
                 || userIds.stream().anyMatch(id -> id == null)) {
 
-            throw new IllegalArgumentException(
-                    "At least one valid recipient is required"
+            throw new InvalidNotificationException(
+                    "All recipient IDs must be non-null and at least one recipient is required"
             );
         }
 
@@ -94,7 +98,7 @@ public class NotificationService implements INotificationService {
 
         if (users.size() != uniqueUserIds.size()) {
 
-            throw new IllegalArgumentException(
+            throw new InvalidNotificationException(
                     "One or more recipients do not exist"
             );
         }
@@ -102,7 +106,7 @@ public class NotificationService implements INotificationService {
         createAndAssignNotification(notification, users);
     }
 
-    // Send notification to all users
+
 
     @Override
     public void sendToAllUsers(Notification notification) {
@@ -116,7 +120,16 @@ public class NotificationService implements INotificationService {
         createAndAssignNotification(notification, users);
     }
 
-    // Create notification and assign recipients
+    @Override
+    @Transactional
+    public void sendToAllUsers(List<Notification> notifications) {
+
+        for (Notification notification : notifications) {
+            sendToAllUsers(notification);
+        }
+    }
+
+
 
     private void createAndAssignNotification(
             Notification notification,
@@ -132,7 +145,7 @@ public class NotificationService implements INotificationService {
             roomEntity = roomRepository
                     .findByRoomId(notification.getRoomId())
                     .orElseThrow(() ->
-                            new NoSuchElementException(
+                            new RoomNotFoundException(
                                     "Room not found"
                             )
                     );
@@ -178,18 +191,18 @@ public class NotificationService implements INotificationService {
         userNotificationRepository.saveAll(recipientEntities);
     }
 
-    // Validate notification content
+
 
     private void validateNotification(Notification notification) {
 
         if (notification == null) {
-            throw new IllegalArgumentException(
+            throw new InvalidNotificationException(
                     "Notification is required"
             );
         }
 
         if (notification.getId() != null) {
-            throw new IllegalArgumentException(
+            throw new InvalidNotificationException(
                     "A new notification cannot already have an ID"
             );
         }
@@ -198,7 +211,7 @@ public class NotificationService implements INotificationService {
                 || notification.getTitle().isBlank()
                 || notification.getTitle().length() > 255) {
 
-            throw new IllegalArgumentException(
+            throw new InvalidNotificationException(
                     "Invalid notification title"
             );
         }
@@ -206,20 +219,20 @@ public class NotificationService implements INotificationService {
         if (notification.getMessage() == null
                 || notification.getMessage().isBlank()) {
 
-            throw new IllegalArgumentException(
+            throw new InvalidNotificationException(
                     "Notification message is required"
             );
         }
 
         if (notification.getType() == null) {
 
-            throw new IllegalArgumentException(
+            throw new InvalidNotificationException(
                     "Notification type is required"
             );
         }
     }
 
-    // Retrieve all notifications for a user
+
 
     @Override
     @Transactional(readOnly = true)
@@ -237,7 +250,7 @@ public class NotificationService implements INotificationService {
                 );
     }
 
-    // Retrieve unread notifications
+
 
     @Override
     @Transactional(readOnly = true)
@@ -256,7 +269,7 @@ public class NotificationService implements INotificationService {
                 );
     }
 
-    // Retrieve read notifications
+
 
     @Override
     @Transactional(readOnly = true)
@@ -275,7 +288,7 @@ public class NotificationService implements INotificationService {
                 );
     }
 
-    // Count unread notifications
+
 
     @Override
     @Transactional(readOnly = true)
@@ -285,7 +298,7 @@ public class NotificationService implements INotificationService {
                 .countById_UserIdAndReadFalse(userId);
     }
 
-    // Mark one notification as read
+
 
     @Override
     public void markAsRead(
@@ -302,15 +315,17 @@ public class NotificationService implements INotificationService {
         UserNotificationEntity entity =
                 userNotificationRepository.findById(id)
                         .orElseThrow(() ->
-                                new NoSuchElementException(
+                                new NotificationNotFoundException(
                                         "Notification not found"
                                 )
                         );
+        /* Changes are automatically persisted through Hibernate's
+         dirty checking when the transaction is flushed. */
 
         entity.markAsRead();
     }
 
-    // Mark all notifications as read
+
 
     @Override
     public void markAllAsRead(Long userId) {
@@ -321,26 +336,15 @@ public class NotificationService implements INotificationService {
                                 userId,
                                 false
                         );
+        /* The retrieved entities are managed by Hibernate,
+        so explicit save calls are not required. */
 
         for (UserNotificationEntity entity : entities) {
             entity.markAsRead();
         }
     }
 
-    // Retrieve user ID from authenticated username
 
-    @Override
-    @Transactional(readOnly = true)
-    public Long getUserIdByUsername(String username) {
 
-        UserEntity user = usersRepository
-                .findByUsername(username)
-                .orElseThrow(() ->
-                        new NoSuchElementException(
-                                "User not found"
-                        )
-                );
 
-        return user.getId();
-    }
 }

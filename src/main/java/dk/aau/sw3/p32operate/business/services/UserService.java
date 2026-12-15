@@ -7,8 +7,12 @@ import dk.aau.sw3.p32operate.dataAccess.entities.UserEntity;
 import dk.aau.sw3.p32operate.dataAccess.repositories.IUsersRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import dk.aau.sw3.p32operate.business.exceptions.UserNotFoundException;
 
 import java.util.List;
+
 
 @Service
 public class UserService implements IUserService {
@@ -49,5 +53,19 @@ public class UserService implements IUserService {
         List<UserEntity> userEntities = repository.findAll();
         List<User> users = mapper.mapToUserList(userEntities);
         return users;
+    }
+
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public Long getUserIdByUsername(String username) {
+
+        UserEntity user = repository.findByUsername(username)
+                .orElseThrow(() ->
+                        new UserNotFoundException("User not found")
+                );
+
+        return user.getId();
     }
 }

@@ -19,6 +19,8 @@ public interface INotificationService {
 
     void sendToAllUsers(Notification notification);
 
+    void sendToAllUsers(List<Notification> notifications);
+
     List<UserNotification> getNotifications(Long userId);
 
     List<UserNotification> getUnreadNotifications(Long userId);
@@ -31,5 +33,5 @@ public interface INotificationService {
 
     void markAllAsRead(Long userId);
 
-    Long getUserIdByUsername(String username);
+
 }
