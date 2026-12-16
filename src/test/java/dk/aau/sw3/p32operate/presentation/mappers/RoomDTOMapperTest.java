@@ -1,5 +1,6 @@
 package dk.aau.sw3.p32operate.presentation.mappers;
 
+import dk.aau.sw3.p32operate.business.models.Pump;
 import dk.aau.sw3.p32operate.business.models.Room;
 import dk.aau.sw3.p32operate.business.models.RoomRecord;
 import dk.aau.sw3.p32operate.presentation.dto.RoomDTO;
@@ -43,6 +44,7 @@ public class RoomDTOMapperTest {
         room.setRoomName("Test room");
         room.setRoomId(1);
         room.setRecords(roomRecords);
+        room.setPump(new Pump());
 
         RoomDTO roomDTO = roomMapper.mapToRoomDTO(room);
         RoomRecordDTO roomRecordDTO = recordMapper.mapToRoomRecordDTO(roomRecord);
