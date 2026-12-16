@@ -65,82 +65,101 @@
         <div class="top-row">
             <div>
                 <button class="tab-button active-tab" id="inboxButton" onclick="showInbox()">
-                    Indbakke <span class="red-dot">&#9679;</span>
+                    Indbakke
                 </button>
 
                 <button class="tab-button" id="unseenButton" onclick="showUnseen()">
-                    Ulæste notifikationer <span class="red-dot">&#9679;</span>
+                    Ulæste notifikationer
                 </button>
             </div>
 
             <input type="text" class="search-box" id="searchBox"
-                    placeholder="Søg i notifikationer" onkeyup="searchNotes()">
+                    placeholder="Søg i notifikationer">
         </div>
 
-        <div id="noteList">
-            <div class="note note-unseen" data-text="tænd pumpe">
-                Tænd pumpe <span class="red-dot">&#9679;</span>
+        <div id="seen">
+            <div th:each="notification : ${allUserNotifications}"
+
+                 class="note"
+                 th:id="${notification.id}"
+                 th:classappend="${notification.read} ? 'note-seen' : 'note-unseen'">
+                [[${notification.message}]]
+                <span th:if="${!notification.read}" class="red-dot">&#9679;</span>
             </div>
-
-             <div class="note note-seen" data-text="oplad batteriet fra 13.00 til 16.00">
-                Oplad batteriet fra 13.00 til 16.00
-             </div>
         </div>
 
-    <p class ="no-result" id="noResult">Ingen notifikationer fundet.</p>
+        <div id="unSeen" hidden="">
+            <div th:each="notification : ${unreadUserNotifications}"
+
+                 class="note"
+                 th:id="${notification.id}"
+                 th:classappend="${notification.read} ? 'note-seen' : 'note-unseen'">
+                [[${notification.message}]]
+                <span th:if="${!notification.read}" class="red-dot">&#9679;</span>
+            </div>
+        </div>
 </div>
 
-<script>
+
+    <script th:inline="javascript">
+    let notifications = document.querySelectorAll('.note')
+    let csrfToken  = /*[[${_csrf.token}]]*/ "";
+    let csrfHeader = /*[[${_csrf.headerName}]]*/ "";
+    notifications.forEach( async (notification) => {
+        notification.addEventListener('click', async (event) => {
+            notification.classList.remove('note-unseen')
+            notification.classList.add('note-seen')
+            notification.querySelector('.red-dot')?.remove()
+            await fetch("/api/v1/notifications/"+notification.id+"/read", {
+                method: 'PATCH',
+                headers: { [csrfHeader]: csrfToken }
+            })
+        })
+    })
+
     let btn = document.querySelector('#btn');
     let sidebar = document.querySelector('.sidebar');
+
+    let searchBar = document.getElementById('searchBox')
+    searchBar.addEventListener('input', (ev) => {
+        console.log("Test")
+        console.log(ev.target.value)
+        searchNotes(ev.target.value)
+    })
 
     btn.onclick = function() {
         sidebar.classList.toggle('active');
     };
     // to track which tabs are open we use all or unseen.
 
-    let currentTab = "all";
-
     function showInbox() {
-        currentTab = "all";
-        document.getElementById("inboxButton").classList.add("active-tab");
-        document.getElementById("unseenButton").classList.remove("active-tab");
-        searchNotes();
+        document.getElementById("seen").removeAttribute('hidden');
+        document.getElementById("unSeen").setAttribute("hidden", "");
     }
 
     function showUnseen() {
-        currentTab = "unseen";
-        document.getElementById("unseenButton").classList.add("active-tab");
-        document.getElementById("inboxButton").classList.remove("active-tab");
-        searchNotes();
+        document.getElementById("unSeen").removeAttribute('hidden');
+        document.getElementById("seen").setAttribute("hidden", "");
     }
 
-    function searchNotes() {
-        let searchText = document.getElementById("searchBox").value.toLowerCase();
-        let notes = document.querySelectorAll("#noteList .note");
+
+
+    function searchNotes(text) {
+        let notes = document.getElementsByClassName('note');
         let found = 0;
 
         for (let i = 0; i < notes.length; i++) {
             let note = notes [i];
-            let textMatch = note.getAttribute("data-text").indexOf(searchText) !== -1;
-            let tabMatch = true;
+            let textMatch = note.textContent.indexOf(text) !== -1;
 
-            if (currentTab === "unseen" && !note.classList.contains("note-unseen")) {
-                tabMatch = false;
-            }
-
-            if (textMatch && tabMatch) {
+            if (textMatch) {
                 note.style.display = "block";
                 found++;
             } else {
                 note.style.display = "none";
             }
         }
-
-        document.getElementById("noResult").style.display = found === 0 ? "block" : "none";
     }
-
-    searchNotes();
     </script>
 </body>
 </html>

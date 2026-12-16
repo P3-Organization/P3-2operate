@@ -7,8 +7,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 public class RoutingController {
 
 
-    @GetMapping("/notifications")
-    public String notifications() { return "notifications"; }
+
 
     @GetMapping("/login")
     public String login() { return "login"; }

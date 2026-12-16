@@ -1,23 +1,26 @@
 package dk.aau.sw3.p32operate.presentation.controllers;
 
 import dk.aau.sw3.p32operate.business.models.Room;
-import dk.aau.sw3.p32operate.business.services.interfaces.IBatteryService;
-import dk.aau.sw3.p32operate.business.services.interfaces.IConsumptionService;
-import dk.aau.sw3.p32operate.business.services.interfaces.IElectricityService;
-import dk.aau.sw3.p32operate.business.services.interfaces.IRoomService;
+import dk.aau.sw3.p32operate.business.models.UserNotification;
+import dk.aau.sw3.p32operate.business.services.interfaces.*;
 import dk.aau.sw3.p32operate.presentation.dto.ConsumptionDTO;
 import dk.aau.sw3.p32operate.presentation.dto.ElectricityPriceDTO;
+import dk.aau.sw3.p32operate.presentation.dto.NotificationDTO;
 import dk.aau.sw3.p32operate.presentation.dto.PriceEntryDTO;
 import dk.aau.sw3.p32operate.presentation.helpers.IDoubleFormatter;
 import dk.aau.sw3.p32operate.presentation.mappers.interfaces.IConsumptionDTOMapper;
 import dk.aau.sw3.p32operate.presentation.mappers.interfaces.IElectricityPriceDTOMapper;
+import dk.aau.sw3.p32operate.presentation.mappers.interfaces.INotificationDTOMapper;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
+
+import java.security.Principal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
-import java.util.ArrayList;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -31,6 +34,9 @@ public class HomeController {
     private final IElectricityPriceDTOMapper electricityPriceDTOMapper;
     private final IConsumptionDTOMapper consumptionDTOMapper;
     private final IDoubleFormatter doubleFormatter;
+    private final INotificationService notificationService;
+    private final INotificationDTOMapper notificationDTOMapper;
+    private final IUserService userService;
 
     public HomeController(
             IRoomService roomService,
@@ -39,7 +45,10 @@ public class HomeController {
             IElectricityService electricityService,
             IElectricityPriceDTOMapper electricityPriceDTOMapper,
             IConsumptionDTOMapper consumptionDTOMapper,
-            IDoubleFormatter doubleFormatter
+            IDoubleFormatter doubleFormatter,
+            INotificationService notificationService,
+            INotificationDTOMapper notificationDTOMapper,
+            IUserService userService
     ) {
         this.roomService = roomService;
         this.consumptionService = consumptionService;
@@ -48,10 +57,13 @@ public class HomeController {
         this.electricityPriceDTOMapper = electricityPriceDTOMapper;
         this.consumptionDTOMapper = consumptionDTOMapper;
         this.doubleFormatter = doubleFormatter;
+        this.notificationService = notificationService;
+        this.notificationDTOMapper = notificationDTOMapper;
+        this.userService = userService;
     }
 
     @GetMapping("/")
-    public String index(Model model) {
+    public String index(Model model, Principal principal) {
         // get room data
         String averageTemp = getAverageTemperature();
         String averageHumidity = getAverageHumidity();
@@ -85,6 +97,14 @@ public class HomeController {
         String formattedConsumption = doubleFormatter.formatToTwoDecimals(latestConsumptionDTO.kwh());
         model.addAttribute("consumptionInKwh", formattedConsumption);
         // get notifications for current user
+        // Get latest notifications for current user
+        Long userId = userService.getCurrentUserId(principal);
+
+        List<UserNotification> latestNotifications = notificationService.getLatestNotifications(userId);
+
+        List<NotificationDTO> notificationDTOs = notificationDTOMapper.mapToDTOs(latestNotifications);
+
+        model.addAttribute("notifications", notificationDTOs);
 
         return "index";
     }
