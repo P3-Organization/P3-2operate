@@ -8,6 +8,7 @@ import io.micrometer.core.instrument.util.DoubleFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 @Controller
@@ -40,34 +41,37 @@ public class BatteryController {
         return "battery";
     }
 
-    @GetMapping("/startBattery")
+    @PostMapping("/startBattery")
     @ResponseBody
     public void message() {
         batteryService.start(14);
     }
-    @GetMapping("/stopBattery")
+
+    @PostMapping("/stopBattery")
     @ResponseBody
     public void stop() {
         batteryService.stop(14);
     }
-    @GetMapping("/charge")
+
+    @PostMapping("/charge")
     @ResponseBody
     public void charge() {
         batteryService.startCharging(14);
     }
-    @GetMapping("/stopCharge")
+
+    @PostMapping("/stopCharge")
     @ResponseBody
     public void stopCharge() {
         batteryService.stopCharging(14);
     }
 
-    @GetMapping("/transitionFromChargeToDischarge")
+    @PostMapping("/transitionFromChargeToDischarge")
     @ResponseBody
     public void transitionFromChargeToDischarge() {
         batteryService.transitionFromChargingToDischarging(14);
     }
 
-    @GetMapping("/transitionFromDischargeToCharge")
+    @PostMapping("/transitionFromDischargeToCharge")
     @ResponseBody
     public void transitionFromDischargeToCharge() {
         batteryService.transitionFromDischargingToCharging(14);

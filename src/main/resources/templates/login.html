@@ -13,7 +13,7 @@
 <div class="login-box">
     <h1>Login</h1>
     <form th:action="@{/login}" method="post">
-        <input type="text" name="username" placeholder="Brugernavn" required>
+        <input type="text" name="username" placeholder="Brugernavn" required autofocus>
         <input type="password" name="password" placeholder="Adgangskode" required>
         <button type="submit">Log in</button>
     </form>
