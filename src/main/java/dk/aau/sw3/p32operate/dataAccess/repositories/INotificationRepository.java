@@ -5,8 +5,7 @@ import org.springframework.data.repository.Repository;
 
 import java.util.Optional;
 
-public interface INotificationRepository
-        extends Repository<NotificationEntity, Integer> {
+public interface INotificationRepository extends Repository<NotificationEntity, Integer> {
 
     Optional<NotificationEntity> findById(Integer id);
 

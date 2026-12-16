@@ -33,5 +33,5 @@ public interface INotificationService {
 
     void markAllAsRead(Long userId);
 
-
+    List<UserNotification> getLatestNotifications(Long userId);
 }

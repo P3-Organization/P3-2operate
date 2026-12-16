@@ -11,16 +11,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Component
-public class NotificationDTOMapper
-        implements INotificationDTOMapper {
+public class NotificationDTOMapper implements INotificationDTOMapper {
 
     @Override
-    public NotificationDTO mapToDTO(
-            UserNotification userNotification
-    ) {
+    public NotificationDTO mapToDTO(UserNotification userNotification) {
 
-        Notification notification =
-                userNotification.getNotification();
+        Notification notification = userNotification.getNotification();
 
         return new NotificationDTO(
                 notification.getId(),
@@ -39,14 +35,11 @@ public class NotificationDTOMapper
             List<UserNotification> userNotifications
     ) {
 
-        List<NotificationDTO> notificationDTOs =
-                new ArrayList<>();
+        List<NotificationDTO> notificationDTOs = new ArrayList<>();
 
         for (UserNotification userNotification : userNotifications) {
 
-            notificationDTOs.add(
-                    mapToDTO(userNotification)
-            );
+            notificationDTOs.add(mapToDTO(userNotification));
         }
 
         return notificationDTOs;

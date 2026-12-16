@@ -7,11 +7,7 @@ import java.util.List;
 
 public interface INotificationDTOMapper {
 
-    NotificationDTO mapToDTO(
-            UserNotification userNotification
-    );
+    NotificationDTO mapToDTO(UserNotification userNotification);
 
-    List<NotificationDTO> mapToDTOs(
-            List<UserNotification> userNotifications
-    );
+    List<NotificationDTO> mapToDTOs(List<UserNotification> userNotifications);
 }

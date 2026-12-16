@@ -2,22 +2,20 @@ package dk.aau.sw3.p32operate.presentation.controllers;
 
 import dk.aau.sw3.p32operate.business.models.UserNotification;
 import dk.aau.sw3.p32operate.business.services.interfaces.INotificationService;
+import dk.aau.sw3.p32operate.business.services.interfaces.IUserService;
 import dk.aau.sw3.p32operate.presentation.dto.NotificationDTO;
 import dk.aau.sw3.p32operate.presentation.mappers.interfaces.INotificationDTOMapper;
-import dk.aau.sw3.p32operate.business.services.interfaces.IUserService;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+
 
 import java.security.Principal;
 import java.util.List;
-import java.util.Map;
 
 
-@RestController
-@RequestMapping("/api/v1/notifications")
+@Controller
 public class NotificationController {
 
     private final INotificationService notificationService;
@@ -36,94 +34,19 @@ public class NotificationController {
 
     // Retrieve notifications
 
-    @GetMapping
-    public List<NotificationDTO> getNotifications(
-            Principal principal,
-            @RequestParam(name = "read", required = false)
-            Boolean read
-    ) {
+    @GetMapping("/notifications")
+    public String notifications(Model model, Principal principal) {
 
-        Long userId = getCurrentUserId(principal);
+        Long userId = userService.getCurrentUserId(principal);
 
-        List<UserNotification> notifications;
+        List<UserNotification> allUserNotifications = notificationService.getNotifications(userId);
+        List<NotificationDTO> allNotificationDTOS = notificationDTOMapper.mapToDTOs(allUserNotifications);
 
-        if (read == null) {
+        List<UserNotification> unreadUserNotifications = notificationService.getUnreadNotifications(userId);
+        List<NotificationDTO> unreadNotificationDTOS = notificationDTOMapper.mapToDTOs(unreadUserNotifications);
 
-            notifications =
-                    notificationService.getNotifications(userId);
-
-        } else if (read) {
-
-            notifications =
-                    notificationService.getReadNotifications(userId);
-
-        } else {
-
-            notifications =
-                    notificationService.getUnreadNotifications(userId);
-        }
-
-        return notificationDTOMapper.mapToDTOs(notifications);
+        model.addAttribute("allUserNotifications", allNotificationDTOS);
+        model.addAttribute("unreadUserNotifications", unreadNotificationDTOS);
+        return "notifications";
     }
-
-    // Retrieve unread notification count
-
-    @GetMapping("/unread-count")
-    public Map<String, Long> getUnreadCount(
-            Principal principal
-    ) {
-
-        Long userId = getCurrentUserId(principal);
-
-        long count =
-                notificationService.getUnreadCount(userId);
-
-        return Map.of("count", count);
-    }
-
-    // Mark one notification as read
-
-    @PatchMapping("/{id}/read")
-    public ResponseEntity<Void> markAsRead(
-            @PathVariable("id") Integer id,
-            Principal principal
-    ) {
-
-        Long userId = getCurrentUserId(principal);
-
-        notificationService.markAsRead(userId, id);
-
-        return ResponseEntity.noContent().build();
-    }
-
-    // Mark all notifications as read
-
-    @PatchMapping("/read-all")
-    public ResponseEntity<Void> markAllAsRead(
-            Principal principal
-    ) {
-
-        Long userId = getCurrentUserId(principal);
-
-        notificationService.markAllAsRead(userId);
-
-        return ResponseEntity.noContent().build();
-    }
-
-    // Retrieve authenticated user's ID
-
-    private Long getCurrentUserId(Principal principal) {
-
-        if (principal == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.UNAUTHORIZED,
-                    "Authentication required"
-            );
-        }
-
-        return userService.getUserIdByUsername(
-                principal.getName()
-        );
-    }
-
 }

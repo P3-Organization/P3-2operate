@@ -345,6 +345,17 @@ public class NotificationService implements INotificationService {
     }
 
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<UserNotification> getLatestNotifications(Long userId) {
 
+        return userNotificationMapper
+                .mapFromMultipleEntitiesToUserNotifications(
+                        userNotificationRepository
+                                .findTop3ById_UserIdOrderByNotification_CreatedAtDesc(
+                                        userId
+                                )
+                );
+    }
 
 }

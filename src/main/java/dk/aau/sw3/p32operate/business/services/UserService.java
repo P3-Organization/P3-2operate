@@ -1,16 +1,20 @@
 package dk.aau.sw3.p32operate.business.services;
 
+import dk.aau.sw3.p32operate.business.exceptions.AuthenticationRequiredException;
 import dk.aau.sw3.p32operate.business.mappers.interfaces.IUserMapper;
 import dk.aau.sw3.p32operate.business.models.User;
 import dk.aau.sw3.p32operate.business.services.interfaces.IUserService;
 import dk.aau.sw3.p32operate.dataAccess.entities.UserEntity;
 import dk.aau.sw3.p32operate.dataAccess.repositories.IUsersRepository;
+
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import dk.aau.sw3.p32operate.business.exceptions.UserNotFoundException;
 
+
+import java.security.Principal;
 import java.util.List;
 
 
@@ -67,5 +71,19 @@ public class UserService implements IUserService {
                 );
 
         return user.getId();
+    }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public Long getCurrentUserId(Principal principal) {
+
+        if (principal == null) {
+            throw new AuthenticationRequiredException(
+                    "Authentication required"
+            );
+        }
+
+        return getUserIdByUsername(principal.getName());
     }
 }

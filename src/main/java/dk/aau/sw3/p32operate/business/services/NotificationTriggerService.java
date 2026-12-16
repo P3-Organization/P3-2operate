@@ -35,15 +35,17 @@ public class NotificationTriggerService {
 
     // Battery recommendation configuration
     private static final ZoneId TIME_ZONE = ZoneId.of("Europe/Copenhagen");
-    private static final LocalTime EARLIEST_ACTION_TIME = LocalTime.of(8, 0);
-    private static final LocalTime LATEST_ACTION_TIME = LocalTime.of(18, 0);
+    private static final LocalTime EARLIEST_ACTION_TIME = LocalTime.of(0, 0);
+    private static final LocalTime LATEST_ACTION_TIME = LocalTime.of(23, 59);
     private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm");
+    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     // Room notification state
     private record ActiveCondition(
             Integer roomId,
             NotificationType type
-    ) {}
+    ) {
+    }
 
     private final Set<ActiveCondition> activeConditions =
             new HashSet<>();
@@ -60,7 +62,7 @@ public class NotificationTriggerService {
         this.batteryRecommendationService = batteryRecommendationService;
     }
 
-    // Check room conditions every five seconds.
+    // Check room conditions every x seconds
     @Scheduled(fixedDelay = 5000)
     public void checkRoomConditions() {
 
@@ -167,66 +169,77 @@ public class NotificationTriggerService {
     }
 
 
-    @Scheduled(cron = " 0 30 14 * * *", zone = "Europe/Copenhagen")
+    @Scheduled(cron = " 0 44 14 * * *", zone = "Europe/Copenhagen")
     public void checkBatteryConditions() {
         calculateDailyBatteryRecommendation(OffsetDateTime.now(TIME_ZONE));
     }
 
 
+    void calculateDailyBatteryRecommendation(OffsetDateTime now) {
 
-    private void calculateDailyBatteryRecommendation(OffsetDateTime now) {
+        LocalDate recommendationDate =
+                now.toLocalDate().plusDays(1);
 
         ElectricityPriceModel prices =
                 electricityService.getElectricityPricesFromDate(
-                        LocalDate.now().plusDays(1)
+                        recommendationDate
                 );
 
         if (prices == null) {
             return;
         }
 
+        OffsetDateTime recommendationDayStart =
+                recommendationDate
+                        .atStartOfDay(TIME_ZONE)
+                        .toOffsetDateTime();
+
         BatteryRecommendationModel recommendation =
                 batteryRecommendationService
                         .calculateBatteryRecommendation(
                                 prices,
-                                now,
+                                recommendationDayStart,
                                 EARLIEST_ACTION_TIME,
                                 LATEST_ACTION_TIME
                         )
                         .orElse(null);
 
-        if (recommendation != null) {
-
-            Notification chargeNotification = new Notification(
-                    null,
-                    null,
-                    "Battery charging recommended",
-                    "Charging the battery between "
-                            + recommendation.chargeStart().format(TIME_FORMAT)
-                            + " and "
-                            + recommendation.chargeEnd().format(TIME_FORMAT)
-                            + " is recommended.",
-                    NotificationType.BATTERY_CHARGE_RECOMMENDED,
-                    null
-            );
-
-            Notification dischargeNotification = new Notification(
-                    null,
-                    null,
-                    "Battery discharging recommended",
-                    "Using the battery between "
-                            + recommendation.useStart().format(TIME_FORMAT)
-                            + " and "
-                            + recommendation.useEnd().format(TIME_FORMAT)
-                            + " is recommended.",
-                    NotificationType.BATTERY_DISCHARGE_RECOMMENDED,
-                    null
-            );
-
-            notificationService.sendToAllUsers(
-                    List.of(chargeNotification, dischargeNotification)
-            );
-
+        if (recommendation == null) {
+            return;
         }
+
+        Notification chargeNotification = new Notification(
+                null,
+                null,
+                "Battery charging recommended",
+                "Charging the battery on "
+                        + recommendationDate.format(DATE_FORMAT)
+                        + " between "
+                        + recommendation.chargeStart().format(TIME_FORMAT)
+                        + " and "
+                        + recommendation.chargeEnd().format(TIME_FORMAT)
+                        + " is recommended.",
+                NotificationType.BATTERY_CHARGE_RECOMMENDED,
+                null
+        );
+
+        Notification dischargeNotification = new Notification(
+                null,
+                null,
+                "Battery discharging recommended",
+                "Using the battery on "
+                        + recommendationDate.format(DATE_FORMAT)
+                        + " between "
+                        + recommendation.useStart().format(TIME_FORMAT)
+                        + " and "
+                        + recommendation.useEnd().format(TIME_FORMAT)
+                        + " is recommended.",
+                NotificationType.BATTERY_DISCHARGE_RECOMMENDED,
+                null
+        );
+
+        notificationService.sendToAllUsers(
+                List.of(chargeNotification, dischargeNotification)
+        );
     }
 }

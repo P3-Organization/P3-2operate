@@ -2,6 +2,7 @@ package dk.aau.sw3.p32operate.business.services.interfaces;
 
 import dk.aau.sw3.p32operate.business.models.User;
 
+import java.security.Principal;
 import java.util.List;
 
 public interface IUserService {
@@ -10,6 +11,8 @@ public interface IUserService {
     List<User> getAllUsers();
 
     Long getUserIdByUsername(String username);
+
+    Long getCurrentUserId(Principal principal);
 }
 
 
