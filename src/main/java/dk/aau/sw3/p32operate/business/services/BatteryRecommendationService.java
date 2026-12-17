@@ -2,7 +2,7 @@ package dk.aau.sw3.p32operate.business.services;
 
 import dk.aau.sw3.p32operate.business.models.BatteryRecommendationModel;
 import dk.aau.sw3.p32operate.business.models.ElectricityPriceModel;
-import dk.aau.sw3.p32operate.business.models.PriceEntry;
+import dk.aau.sw3.p32operate.business.models.ElectricityPrice;
 import dk.aau.sw3.p32operate.business.services.interfaces.ICalculateBatteryRecommendation;
 import org.springframework.stereotype.Service;
 
@@ -36,13 +36,13 @@ public class BatteryRecommendationService implements ICalculateBatteryRecommenda
             return Optional.empty();
         }
 
-        List<PriceEntry> prices = new ArrayList<>(electricityPriceModel.getPriceEntries());
+        List<ElectricityPrice> prices = new ArrayList<>(electricityPriceModel.getPriceEntries());
 
         if (prices.size() < 2) {
             return Optional.empty();
         }
 
-        prices.sort(Comparator.comparing(PriceEntry::timeStart));
+        prices.sort(Comparator.comparing(ElectricityPrice::timeStart));
 
         BatteryRecommendationModel bestRecommendation = null;
         double bestScore = 0.0;
@@ -125,7 +125,7 @@ public class BatteryRecommendationService implements ICalculateBatteryRecommenda
         return Optional.ofNullable(bestRecommendation);
     }
 
-    private double sumPrices(List<PriceEntry> prices, int start, int duration) {
+    private double sumPrices(List<ElectricityPrice> prices, int start, int duration) {
         double sum = 0.0;
 
         for (int i = start; i < start + duration; i++) {
@@ -152,7 +152,7 @@ public class BatteryRecommendationService implements ICalculateBatteryRecommenda
     }
 
 
-    private boolean isContinuousPeriod(List<PriceEntry> prices, int start, int duration) {
+    private boolean isContinuousPeriod(List<ElectricityPrice> prices, int start, int duration) {
         for (int i = start; i < start + duration - 1; i++) {
             if (!prices.get(i).timeEnd().equals(prices.get(i + 1).timeStart())) {
 

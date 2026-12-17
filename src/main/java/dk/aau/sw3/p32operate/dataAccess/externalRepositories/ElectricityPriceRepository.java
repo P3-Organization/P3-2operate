@@ -1,7 +1,7 @@
 package dk.aau.sw3.p32operate.dataAccess.externalRepositories;
 
-import dk.aau.sw3.p32operate.business.models.PriceEntry;
-import dk.aau.sw3.p32operate.business.repositoryInterfaces.IElectricityPriceRepository;
+import dk.aau.sw3.p32operate.business.models.ElectricityPrice;
+import dk.aau.sw3.p32operate.dataAccess.repositories.IElectricityPriceRepository;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Repository;
@@ -23,9 +23,9 @@ public class ElectricityPriceRepository implements IElectricityPriceRepository {
     }
 
     @Override
-    public List<PriceEntry> getElectricityPricesFromDate(LocalDate date) throws HttpServerErrorException {
+    public List<ElectricityPrice> getElectricityPricesFromDate(LocalDate date) throws HttpServerErrorException {
 
-        List<PriceEntry> result = new ArrayList<PriceEntry>();
+        List<ElectricityPrice> result = new ArrayList<ElectricityPrice>();
         String uri = String.format("/%s/%s_DK1.json", date.getYear(), date.format(DateTimeFormatter.ofPattern("MM-dd")));
         try {
             result = restClient.get()
@@ -34,7 +34,7 @@ public class ElectricityPriceRepository implements IElectricityPriceRepository {
                     .onStatus(HttpStatusCode::is4xxClientError, (request, response) -> {
                         throw new HttpServerErrorException(response.getStatusCode());
                     })
-                    .body(new ParameterizedTypeReference<List<PriceEntry>>() {});
+                    .body(new ParameterizedTypeReference<List<ElectricityPrice>>() {});
         } catch (HttpServerErrorException ex) {
             System.out.println("Fetching electricity prices failed with the following error: " + ex.getMessage());
         }

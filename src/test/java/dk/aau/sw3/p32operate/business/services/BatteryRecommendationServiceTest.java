@@ -2,7 +2,7 @@ package dk.aau.sw3.p32operate.business.services;
 
 import dk.aau.sw3.p32operate.business.models.BatteryRecommendationModel;
 import dk.aau.sw3.p32operate.business.models.ElectricityPriceModel;
-import dk.aau.sw3.p32operate.business.models.PriceEntry;
+import dk.aau.sw3.p32operate.business.models.ElectricityPrice;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -248,9 +248,9 @@ class BatteryRecommendationServiceTest {
 
         OffsetDateTime start = date.atTime(7, 0).atOffset(ZoneOffset.UTC);
 
-        List<PriceEntry> entries = new ArrayList<>();
+        List<ElectricityPrice> entries = new ArrayList<>();
 
-        entries.add(new PriceEntry(1.0, 0.0, 0.0, start, start.plusHours(1)));
+        entries.add(new ElectricityPrice(1.0, 0.0, 0.0, start, start.plusHours(1)));
 
         model.addElectricityPrices(entries);
 
@@ -276,7 +276,7 @@ class BatteryRecommendationServiceTest {
         hourlyPrices[19] = 1.90;
         hourlyPrices[20] = 1.70;
 
-        List<PriceEntry> entries =
+        List<ElectricityPrice> entries =
                 createPriceEntries(hourlyPrices);
 
         Collections.reverse(entries);
@@ -303,7 +303,7 @@ class BatteryRecommendationServiceTest {
 
         ElectricityPriceModel model = new ElectricityPriceModel(date);
 
-        List<PriceEntry> entries = new ArrayList<>();
+        List<ElectricityPrice> entries = new ArrayList<>();
 
         entries.add(createPriceEntry(7, 8, 0.10));
 
@@ -345,7 +345,7 @@ class BatteryRecommendationServiceTest {
 
         ElectricityPriceModel model = new ElectricityPriceModel(date);
 
-        List<PriceEntry> entries = createPriceEntries(hourlyPrices);
+        List<ElectricityPrice> entries = createPriceEntries(hourlyPrices);
 
         model.addElectricityPrices(entries);
 
@@ -353,15 +353,15 @@ class BatteryRecommendationServiceTest {
     }
 
 
-    private List<PriceEntry> createPriceEntries(double[] hourlyPrices) {
+    private List<ElectricityPrice> createPriceEntries(double[] hourlyPrices) {
 
-        List<PriceEntry> entries = new ArrayList<>();
+        List<ElectricityPrice> entries = new ArrayList<>();
 
         for (int hour = 0; hour < hourlyPrices.length; hour++) {
 
             OffsetDateTime start = date.atTime(hour, 0).atOffset(ZoneOffset.UTC);
 
-            entries.add(new PriceEntry(hourlyPrices[hour], 0.0, 0.0, start, start.plusHours(1)
+            entries.add(new ElectricityPrice(hourlyPrices[hour], 0.0, 0.0, start, start.plusHours(1)
                     )
             );
         }
@@ -370,12 +370,12 @@ class BatteryRecommendationServiceTest {
     }
 
 
-    private PriceEntry createPriceEntry(int startHour, int endHour, double price) {
+    private ElectricityPrice createPriceEntry(int startHour, int endHour, double price) {
 
         OffsetDateTime start = date.atTime(startHour, 0).atOffset(ZoneOffset.UTC);
 
         OffsetDateTime end = date.atTime(endHour, 0).atOffset(ZoneOffset.UTC);
 
-        return new PriceEntry(price, 0.0, 0.0, start, end);
+        return new ElectricityPrice(price, 0.0, 0.0, start, end);
     }
 }
