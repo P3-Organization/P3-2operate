@@ -61,11 +61,15 @@
                 <a href="/notifications" class="notif-title">Notifikationer</a>
                 <a href="/notifications" class="notif-bell" title="Notifikationer">
                     <i class="bx bx-bell"></i>
-                    <span class="bell-dot"></span>
                 </a>
             </div>
-            <div class="home-note home-note-unseen">Tænd pumpe <span class="red-dot">&#9679;</span></div>
-            <div class="home-note">Oplad batteriet fra 13.00 til 16.00</div>
+            <div th:each="notification : ${notifications}"
+                 class="home-note"
+                 th:id="${notification.id}"
+                 th:classappend="${notification.read} ? '' : 'home-note-unseen'">
+                [[${notification.message}]]
+                <span th:if="${!notification.read}" class="red-dot" id="red-dot">&#9679;</span>
+            </div>
         </section>
 
         <div class="home-widget">
@@ -125,6 +129,22 @@
 
 
 <script th:inline="javascript">
+    //Notifications
+    let notifications = document.querySelectorAll('.home-note')
+    let csrfToken  = /*[[${_csrf.token}]]*/ "";
+    let csrfHeader = /*[[${_csrf.headerName}]]*/ "";
+    notifications.forEach( async (notification) => {
+        notification.addEventListener('click', async (event) => {
+            notification.classList.remove('home-note-unseen')
+            notification.querySelector('#red-dot')?.remove()
+            await fetch("/api/v1/notifications/"+notification.id+"/read", {
+                method: 'PATCH',
+                headers: { [csrfHeader]: csrfToken }
+            })
+        })
+    })
+
+    //Widgets
     let btn = document.querySelector('#btn');
     let sidebar = document.querySelector('.sidebar');
 
