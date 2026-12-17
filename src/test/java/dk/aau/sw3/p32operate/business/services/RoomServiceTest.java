@@ -1,14 +1,10 @@
-package dk.aau.sw3.p32operate.business.servives;
+package dk.aau.sw3.p32operate.business.services;
 
 import dk.aau.sw3.p32operate.business.exceptions.InvalidActuatorStateException;
-import dk.aau.sw3.p32operate.business.exceptions.InvalidActuatorTypeException;
 import dk.aau.sw3.p32operate.business.exceptions.RoomNotFoundException;
 import dk.aau.sw3.p32operate.business.mappers.*;
 import dk.aau.sw3.p32operate.business.mappers.interfaces.IRoomMapper;
 import dk.aau.sw3.p32operate.business.models.Room;
-import dk.aau.sw3.p32operate.business.services.BatteryService;
-import dk.aau.sw3.p32operate.business.services.RoomService;
-import dk.aau.sw3.p32operate.business.services.interfaces.IBatteryService;
 import dk.aau.sw3.p32operate.business.services.interfaces.IRoomService;
 import dk.aau.sw3.p32operate.common.enums.ActuatorState;
 import dk.aau.sw3.p32operate.common.enums.ActuatorType;

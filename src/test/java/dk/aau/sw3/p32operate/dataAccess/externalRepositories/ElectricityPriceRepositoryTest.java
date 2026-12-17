@@ -1,12 +1,11 @@
 package dk.aau.sw3.p32operate.dataAccess.externalRepositories;
 
-import dk.aau.sw3.p32operate.business.models.PriceEntry;
-import dk.aau.sw3.p32operate.business.repositoryInterfaces.IElectricityPriceRepository;
+import dk.aau.sw3.p32operate.business.models.ElectricityPrice;
+import dk.aau.sw3.p32operate.dataAccess.repositories.IElectricityPriceRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
-import org.springframework.web.client.RestClientException;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -53,7 +52,7 @@ public class ElectricityPriceRepositoryTest {
                   ]
                   """, MediaType.APPLICATION_JSON));
 
-        List<PriceEntry> result = repository.getElectricityPricesFromDate(LocalDate.of(2026, 3, 5));
+        List<ElectricityPrice> result = repository.getElectricityPricesFromDate(LocalDate.of(2026, 3, 5));
 
         assertThat(result).hasSize(1);
         server.verify();

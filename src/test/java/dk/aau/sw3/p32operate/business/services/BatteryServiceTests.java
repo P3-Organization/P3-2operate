@@ -1,4 +1,4 @@
-package dk.aau.sw3.p32operate.business.servives;
+package dk.aau.sw3.p32operate.business.services;
 
 import dk.aau.sw3.p32operate.business.exceptions.ActuatorNotFoundException;
 import dk.aau.sw3.p32operate.business.exceptions.InvalidActuatorStateException;
@@ -10,7 +10,6 @@ import dk.aau.sw3.p32operate.business.mappers.interfaces.IActuatorMapper;
 import dk.aau.sw3.p32operate.business.mappers.interfaces.IBatteryRecordMapper;
 import dk.aau.sw3.p32operate.business.models.Battery;
 import dk.aau.sw3.p32operate.business.models.BatteryRecord;
-import dk.aau.sw3.p32operate.business.services.BatteryService;
 import dk.aau.sw3.p32operate.business.services.interfaces.IBatteryService;
 import dk.aau.sw3.p32operate.common.enums.ActuatorState;
 import dk.aau.sw3.p32operate.common.enums.ActuatorType;
@@ -87,6 +86,7 @@ public class BatteryServiceTests {
         batteryRecordEntity1 = new BatteryRecordEntity();
         batteryRecordEntity1.setLevel(3.1);
         batteryRecordEntity1.setBattery(batteryEntity1);
+        batteryRecordEntity1.setTime(LocalDateTime.of(2025, 12, 5, 0, 0, 0));
         batteryRecordRepository.save(batteryRecordEntity1);
 
         roomEntity = new RoomEntity();

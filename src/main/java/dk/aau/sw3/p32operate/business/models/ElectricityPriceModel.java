@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ElectricityPriceModel {
-    private List<PriceEntry> priceEntries = new ArrayList<PriceEntry>();
+    private List<ElectricityPrice> priceEntries = new ArrayList<ElectricityPrice>();
     @Getter
     private LocalDate date; // Keep track of what date this object has prices for
 
@@ -15,7 +15,7 @@ public class ElectricityPriceModel {
         this.date = date;
     }
 
-    public void addElectricityPrices(List<PriceEntry> list) {
+    public void addElectricityPrices(List<ElectricityPrice> list) {
         if (priceEntries.isEmpty()) {
             priceEntries.addAll(list);
         } else {
@@ -23,6 +23,6 @@ public class ElectricityPriceModel {
         }
     }
 
-    public List<PriceEntry> getPriceEntries() { return priceEntries; }
+    public List<ElectricityPrice> getPriceEntries() { return priceEntries; }
 
 }

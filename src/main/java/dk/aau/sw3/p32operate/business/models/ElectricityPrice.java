@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.time.OffsetDateTime;
 
-public record PriceEntry(
+public record ElectricityPrice(
         @JsonProperty("DKK_per_kWh") double dkkPerKwh,
         @JsonProperty("EUR_per_kWh") double eurPerKwh,
         @JsonProperty("EXR") double exr,

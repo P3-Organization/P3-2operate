@@ -1,8 +1,8 @@
 package dk.aau.sw3.p32operate.business.services;
 
 import dk.aau.sw3.p32operate.business.models.ElectricityPriceModel;
-import dk.aau.sw3.p32operate.business.models.PriceEntry;
-import dk.aau.sw3.p32operate.business.repositoryInterfaces.IElectricityPriceRepository;
+import dk.aau.sw3.p32operate.business.models.ElectricityPrice;
+import dk.aau.sw3.p32operate.dataAccess.repositories.IElectricityPriceRepository;
 import dk.aau.sw3.p32operate.business.services.interfaces.IElectricityService;
 import org.springframework.stereotype.Service;
 
@@ -20,7 +20,7 @@ public class ElectricityService implements IElectricityService {
 
     public ElectricityPriceModel getElectricityPricesFromDate(LocalDate date) {
         ElectricityPriceModel prices = new ElectricityPriceModel(date);
-        List<PriceEntry> priceEntries = electricityPriceRepository.getElectricityPricesFromDate(date);
+        List<ElectricityPrice> priceEntries = electricityPriceRepository.getElectricityPricesFromDate(date);
         if (priceEntries.isEmpty()) { return null; }
         prices.addElectricityPrices(priceEntries);
         return prices;
